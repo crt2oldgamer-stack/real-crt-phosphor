@@ -106,3 +106,8 @@ scale13 = 1.0
 # Explicit LOD 0 in the optimized post-filter passes.
 mipmap_input12 = false
 mipmap_input13 = false
+
+# v1.5 draft values, tuned at 4K (5-row slots, 1-row gap, same-colour glow into the gap)
+SX_ROWS = "5.000000"
+SX_GAPPX = "1.000000"
+SX_BLEED = "0.800000"

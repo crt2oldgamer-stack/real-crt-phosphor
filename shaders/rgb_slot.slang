@@ -93,10 +93,40 @@ void main()
             // down: the slot is lit on rows 0 .. Pi-gl, the gap is its last gl rows; bright slots grow into
             // the gap. Energy kept over the slot.
             float gl    = gl0 * (1.0 - smoothstep(grow0, 1.0, b));
-            float open  = clamp(min(r + 1.0, Pi - gl) - r, 0.0, 1.0);
-            float vgain = Pi / max(Pi - gl, 1.0);
+            float lit   = clamp(min(r + 1.0, Pi - gl) - r, 0.0, 1.0);
+            // light spreading in the glass and phosphor: the slot's own colour glows into its gap, only
+            // up and down inside its own stripe (never sideways into the next triad), more for bright slots
+            float bleed = clamp(global.SX_BLEED, 0.0, 1.0) * b;
+            float open  = lit + (1.0 - lit) * bleed;
+            float vgain = Pi / max(Pi - gl * (1.0 - bleed), 1.0);
             outc[c] += V * prof * gain * open * vgain;
         }
+    }
+    // highlights melt, but only INSIDE a slot: the slot under this pixel fills with its own colour
+    // (R, G and B blend into one cell). Never sideways into the next triad, so the brick pattern and
+    // the gaps stay where they are. Same melt amounts as the grille pass, so highlights keep their light.
+    {
+        float o   = mod(tri, 2.0) < 1.0 ? 0.0 : floor(0.5 * Pi);
+        float s0  = floor((ry - o) / Pi) * Pi + o;
+        float r   = ry - s0;
+        float sxu = (pxs + ((tri + 0.5) * T - px) / sxs) * params.OutputSize.z;
+        vec3 C = vec3(0.0);
+        for (int j = 0; j < 4; j++)
+            C += texture(Source, vec2(sxu, (s0 + (float(j) + 0.5) * Pi * 0.25) * params.OutputSize.w)).rgb;
+        C = max(C * 0.25, vec3(0.0));
+        float b     = sqrt(clamp(max(C.r, max(C.g, C.b)), 0.0, 1.0));
+        float gl    = gl0 * (1.0 - smoothstep(grow0, 1.0, b));
+        float lit   = clamp(min(r + 1.0, Pi - gl) - r, 0.0, 1.0);
+        float bleed = clamp(global.SX_BLEED, 0.0, 1.0) * b;
+        float open  = lit + (1.0 - lit) * bleed;
+        float vgain = Pi / max(Pi - gl * (1.0 - bleed), 1.0);
+        vec3 cell = C * open * vgain;
+        vec3 h0 = texture(Source, vTexCoord).rgb;
+        float L = max(h0.r, max(h0.g, h0.b));
+        float k = clamp((L - global.MELT_START) / max(global.MELT_END - global.MELT_START, 0.01), 0.0, 1.0);
+        k = k * k * (3.0 - 2.0 * k);
+        float dif = global.MELT_DARK + (global.MELT_BRIGHT - global.MELT_DARK) * k;
+        outc = mix(outc, cell, dif);
     }
     FragColor = vec4(outc, 1.0);
 }
