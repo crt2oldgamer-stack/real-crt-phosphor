@@ -12,6 +12,6 @@ layout(std140, set = 0, binding = 0) uniform UBO
     float GK_SP9, GK_AG, AFTERGLOW, AG_TIME, AG_RED;
     float GK_SP10, GK_CURVE, CURVATURE, CORNER, VIGNETTE, MASK_CURVE;
     float PRESCALE;
-    float GK_SX, SX_BEAMRGB, SX_LEN, SX_GAP, SX_GROW, SX_END, SX_SIDE, SX_WDARK, SX_WBRIGHT, SX_CLUMP, SX_CSTART, SX_CEND, SX_CELLW;
+    float GK_SX, SX_BEAMRGB, SX_LEN, SX_GAP, SX_GROW, SX_END, SX_SIDE, SX_WDARK, SX_WBRIGHT, SX_CLUMP, SX_CSTART, SX_CEND, SX_CELLW, SX_EVEN;
 } global;
 vec3 gk_toLinear(vec3 c) { return pow(clamp(c, 0.0, 1.0), vec3(2.2 * global.GAMMA_IN)) * vec3(global.WP_R, global.WP_G, global.WP_B); }

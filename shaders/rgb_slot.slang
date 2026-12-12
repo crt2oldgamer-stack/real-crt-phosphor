@@ -47,11 +47,16 @@ void main()
     vec2 OS = params.OriginalSize.xy / gk_pre();
     float gpx = params.OutputSize.x / max(OS.x / gk_box(OS.y), 1.0);
     float tri = floor(px / T);
+    // one scanline in screen rows: a slot's own light is the picture averaged over exactly one scanline
+    // around the slot, so it does not depend on where the slot happens to sit on the beam
+    float linePx = params.OutputSize.y / max((OS.y / gk_box(OS.y)) / gk_rows(OS.y), 1.0);
 
     // slot period (slot + gap) in WHOLE screen rows, and the brick shift also whole rows: every slot then
     // sits on the pixel grid the same way, so every slot has exactly the same length and the same gap
     // (follows the triad pitch, so it scales with the output resolution)
-    float S   = max(3.0, floor(T * clamp(global.SX_LEN, 0.5, 4.0) + 0.5));
+    // EVEN, so the brick shift is exactly half a slot: the gaps of even and odd triads then sit evenly
+    // spaced (every S/2 rows) and no row gets more gaps than another (no dark horizontal bands)
+    float S   = max(4.0, 2.0 * floor(0.5 * T * clamp(global.SX_LEN, 0.5, 4.0) + 0.5));
     float eh  = clamp(global.SX_SIDE, 0.05, 1.0);                 // bar side softness
     float ev  = clamp(global.SX_END, 0.05, 1.0);                  // slot end softness
     float wD  = global.SX_WDARK, wB = global.SX_WBRIGHT;
@@ -68,8 +73,21 @@ void main()
             if (n > n1) break;
             float xc  = (n + off) * T;
             float sxu = (pxs + (xc + conv - px) / sxs) * params.OutputSize.z;
-            // the beam exactly where it lands on this bar, on this row
+            float o     = mod(n, 2.0) < 1.0 ? 0.0 : floor(0.5 * S);
+            // slots start half a row in, so each gap is centred on ONE pixel row (not split over two)
+            float yq    = py - o - 0.5;
+            float yc    = floor(yq / S) * S + o + 0.5 + 0.5 * S;        // this slot's centre (screen rows)
+            // the beam exactly where it lands on this bar, on this row ...
             float V = max(texture(Source, vec2(sxu, vTexCoord.y))[c], 0.0);
+            // ... and this slot's own light (the picture over one scanline around it). A bright slot glows evenly from
+            // end to end with it, decided by that slot alone, so the dark seam between two scanlines cannot
+            // draw a dark row across bright areas; dark slots keep the beam's shape.
+            float Vs = 0.0;
+            for (int j = 0; j < 6; j++)
+                Vs += texture(Source, vec2(sxu, (yc + (float(j) - 2.5) / 6.0 * linePx) * params.OutputSize.w))[c];
+            Vs = max(Vs / 6.0, 0.0);
+            float ke = clamp((Vs - global.SX_CSTART) / max(global.SX_CEND - global.SX_CSTART, 0.01), 0.0, 1.0);
+            V = mix(V, Vs, clamp(global.SX_EVEN, 0.0, 1.0) * ke * ke * (3.0 - 2.0 * ke));
             float b = sqrt(clamp(V, 0.0, 1.0));
             // across: the bar gets wider with its colour's brightness (energy kept)
             float w     = (T / 3.0) * (wD + (wB - wD) * b);
@@ -79,9 +97,6 @@ void main()
             // unless SX_GROW lets a bright colour close it, energy kept
             float gap   = S * clamp(global.SX_GAP, 0.0, 0.9) * (1.0 - clamp(global.SX_GROW, 0.0, 1.0) * b);
             float L     = max(S - gap, 0.5);
-            float o     = mod(n, 2.0) < 1.0 ? 0.0 : floor(0.5 * S);
-            // slots start half a row in, so each gap is centred on ONE pixel row (not split over two)
-            float yq    = py - o - 0.5;
             float yy    = yq - (floor(yq / S) + 0.5) * S;            // from this slot's centre, -S/2 .. S/2
             float vp    = gk_cover(yy, L, ev) + gk_cover(yy - S, L, ev) + gk_cover(yy + S, L, ev);
             float vgain = S / (L * (1.0 - 0.5 * ev));
@@ -90,7 +105,7 @@ void main()
     }
     // bright clump, one per slot: when a slot is bright, its R, G and B bars blend into ONE white(-ish)
     // cell that fills exactly that slot (its own triad width, its own slot length, soft edges).
-    // Each slot decides on its own, from its own light (the beam summed over the slot's rows), so a slot
+    // Each slot decides on its own, from its own light (the picture over one scanline around the slot), so a slot
     // never turns dark because it sits between two scanlines, and a clump never spreads sideways into the
     // next triad or across the gap: bright areas keep the brick pattern instead of forming rows.
     {
@@ -103,11 +118,11 @@ void main()
         float cx  = (tri + 0.5) * T;
         float sxu = (pxs + (cx - px) / sxs) * params.OutputSize.z;
         vec3 C = vec3(0.0);
-        for (int j = 0; j < 4; j++) {
-            float ry = s0 + o + 0.5 + 0.5 * S + (float(j) - 1.5) * 0.25 * L;   // 4 rows across the slot
+        for (int j = 0; j < 6; j++) {
+            float ry = s0 + o + 0.5 + 0.5 * S + (float(j) - 2.5) / 6.0 * linePx;   // one scanline around the slot
             C += texture(Source, vec2(sxu, ry * params.OutputSize.w)).rgb;
         }
-        C = max(C * 0.25, vec3(0.0));
+        C = max(C / 6.0, vec3(0.0));
         float Wc = T * clamp(global.SX_CELLW, 0.3, 1.0);
         float cell = gk_cover(px - cx, Wc, eh) * gk_cover(yy, L, ev);
         float cgain = (T / (Wc * (1.0 - 0.5 * eh))) * (S / (L * (1.0 - 0.5 * ev)));

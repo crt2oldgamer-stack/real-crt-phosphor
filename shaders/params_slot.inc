@@ -12,3 +12,4 @@
 #pragma parameter SX_CSTART "    Bright clump: starts at" 0.3 0.0 1.0 0.05
 #pragma parameter SX_CEND "    Bright clump: full at" 0.7 0.1 1.5 0.05
 #pragma parameter SX_CELLW "    Bright clump width (x RGB triad)" 0.9 0.3 1.0 0.05
+#pragma parameter SX_EVEN "    Bright slots glow evenly end to end (no dark rows)" 1.0 0.0 1.0 0.05
