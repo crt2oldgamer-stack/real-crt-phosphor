@@ -83,6 +83,10 @@ void main()
             for (int j = 0; j < 4; j++)
                 V += texture(Source, vec2(sxu, (s0 + (float(j) + 0.5) * Pi * 0.25) * params.OutputSize.w))[c];
             V = max(V * 0.25, 0.0);
+            // beam shape inside the slot (SX_BEAM): 0 = evenly lit slot, 1 = the scanline's own vertical
+            // profile, so in dark colours only the slots at the beam centre light fully (slot ends fade)
+            float Vrow = max(texture(Source, vec2(sxu, (ry + 0.5) * params.OutputSize.w))[c], 0.0);
+            V = mix(V, Vrow, clamp(global.SX_BEAM, 0.0, 1.0));
             float b = sqrt(clamp(V, 0.0, 1.0));
             // across: width follows brightness, energy kept (same rule as the grille pass)
             float sw   = global.ST_DARK + (global.ST_BRIGHT - global.ST_DARK) * b;
@@ -114,6 +118,7 @@ void main()
         for (int j = 0; j < 4; j++)
             C += texture(Source, vec2(sxu, (s0 + (float(j) + 0.5) * Pi * 0.25) * params.OutputSize.w)).rgb;
         C = max(C * 0.25, vec3(0.0));
+        C = mix(C, max(texture(Source, vec2(sxu, (ry + 0.5) * params.OutputSize.w)).rgb, vec3(0.0)), clamp(global.SX_BEAM, 0.0, 1.0));
         float b     = sqrt(clamp(max(C.r, max(C.g, C.b)), 0.0, 1.0));
         float gl    = gl0 * (1.0 - smoothstep(grow0, 1.0, b));
         float lit   = clamp(min(r + 1.0, Pi - gl) - r, 0.0, 1.0);

@@ -8,3 +8,4 @@
 #pragma parameter SX_GAPPX "    Gap in screen rows, dark colors (0 = use the fraction above)" 0.0 0.0 3.0 0.05
 #pragma parameter SX_BLEED "    Bright slots glow into the gap (same colour, up/down only)" 0.0 0.0 1.0 0.05
 #pragma parameter SX_GROW "    Bright slots grow into the gap from" 0.8 0.0 1.0 0.05
+#pragma parameter SX_BEAM "    Scanline shape inside each slot (0 = evenly lit, 1 = beam profile)" 0.0 0.0 1.0 0.05
