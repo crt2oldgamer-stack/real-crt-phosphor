@@ -8,3 +8,7 @@
 #pragma parameter SX_SIDE "    Bar side softness" 0.6 0.05 1.0 0.05
 #pragma parameter SX_WDARK "    Bar width, dark colours" 0.5 0.1 2.0 0.05
 #pragma parameter SX_WBRIGHT "    Bar width, bright colours" 1.2 0.3 3.0 0.05
+#pragma parameter SX_CLUMP "    Bright clump per slot: amount (bars blend into one cell)" 0.6 0.0 1.0 0.05
+#pragma parameter SX_CSTART "    Bright clump: starts at" 0.3 0.0 1.0 0.05
+#pragma parameter SX_CEND "    Bright clump: full at" 0.7 0.1 1.5 0.05
+#pragma parameter SX_CELLW "    Bright clump width (x RGB triad)" 0.9 0.3 1.0 0.05

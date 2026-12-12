@@ -88,5 +88,33 @@ void main()
             outc[c] += V * hp * hgain * vp * vgain;
         }
     }
+    // bright clump, one per slot: when a slot is bright, its R, G and B bars blend into ONE white(-ish)
+    // cell that fills exactly that slot (its own triad width, its own slot length, soft edges).
+    // Each slot decides on its own, from its own light (the beam summed over the slot's rows), so a slot
+    // never turns dark because it sits between two scanlines, and a clump never spreads sideways into the
+    // next triad or across the gap: bright areas keep the brick pattern instead of forming rows.
+    {
+        float o   = mod(tri, 2.0) < 1.0 ? 0.0 : floor(0.5 * S);
+        float yq  = py - o - 0.5;
+        float s0  = floor(yq / S) * S;                                  // this slot's start (yq units)
+        float yy  = yq - s0 - 0.5 * S;                                  // from the slot centre
+        float gap = S * clamp(global.SX_GAP, 0.0, 0.9);
+        float L   = max(S - gap, 0.5);
+        float cx  = (tri + 0.5) * T;
+        float sxu = (pxs + (cx - px) / sxs) * params.OutputSize.z;
+        vec3 C = vec3(0.0);
+        for (int j = 0; j < 4; j++) {
+            float ry = s0 + o + 0.5 + 0.5 * S + (float(j) - 1.5) * 0.25 * L;   // 4 rows across the slot
+            C += texture(Source, vec2(sxu, ry * params.OutputSize.w)).rgb;
+        }
+        C = max(C * 0.25, vec3(0.0));
+        float Wc = T * clamp(global.SX_CELLW, 0.3, 1.0);
+        float cell = gk_cover(px - cx, Wc, eh) * gk_cover(yy, L, ev);
+        float cgain = (T / (Wc * (1.0 - 0.5 * eh))) * (S / (L * (1.0 - 0.5 * ev)));
+        float M = max(C.r, max(C.g, C.b));
+        float k = clamp((M - global.SX_CSTART) / max(global.SX_CEND - global.SX_CSTART, 0.01), 0.0, 1.0);
+        k = k * k * (3.0 - 2.0 * k);
+        outc = mix(outc, C * cell * cgain, clamp(global.SX_CLUMP, 0.0, 1.0) * k);
+    }
     FragColor = vec4(outc, 1.0);
 }
