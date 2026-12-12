@@ -1,4 +1,4 @@
-# Real CRT Phosphor v1.5 draft: SLOT MASK chain (only pass 11 differs from real-crt-phosphor.slangp) - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+# Real CRT Phosphor v1.5 draft: SLOT MASK chain (passes 10 and 11 differ from real-crt-phosphor.slangp) - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 shaders = 14
 
 shader0 = shaders/box.slang
@@ -76,7 +76,7 @@ float_framebuffer9 = true
 scale_type9 = source
 scale9 = 1.0
 
-shader10 = shaders/beam.slang
+shader10 = shaders/beam_slot.slang
 filter_linear10 = true
 wrap_mode10 = clamp_to_edge
 float_framebuffer10 = true
@@ -107,7 +107,7 @@ scale13 = 1.0
 mipmap_input12 = false
 mipmap_input13 = false
 
-# v1.5 draft values, tuned at 4K (5-row slots, 1-row gap, same-colour glow into the gap)
-SX_ROWS = "5.000000"
-SX_GAPPX = "1.000000"
-SX_BLEED = "0.800000"
+# v1.5 draft (rebuilt, Megatron-style slot mask), tuned at 4K: slots 1.5 triads long, narrower bars
+SX_LEN = "1.500000"
+SX_WBRIGHT = "0.900000"
+SX_SIDE = "0.400000"
