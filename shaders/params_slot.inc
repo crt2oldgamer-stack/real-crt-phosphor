@@ -13,3 +13,6 @@
 #pragma parameter SX_CEND "    Bright clump: full at" 0.7 0.1 1.5 0.05
 #pragma parameter SX_CELLW "    Bright clump width (x RGB triad)" 0.9 0.3 1.0 0.05
 #pragma parameter SX_EVEN "    Bright slots glow evenly end to end (no dark rows)" 1.0 0.0 1.0 0.05
+#pragma parameter SX_FILL "    Very bright slots fill their own gap: amount" 0.6 0.0 1.0 0.05
+#pragma parameter SX_FSTART "    Gap fill: starts at" 0.6 0.0 1.5 0.05
+#pragma parameter SX_FEND "    Gap fill: full at" 1.0 0.1 2.0 0.05

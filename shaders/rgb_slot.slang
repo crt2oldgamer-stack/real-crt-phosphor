@@ -95,7 +95,11 @@ void main()
             float hp    = gk_cover(px - xc, w, eh);
             // down: slots of period S, gaps shifted by half a slot (whole rows) on odd triads; fixed gap
             // unless SX_GROW lets a bright colour close it, energy kept
-            float gap   = S * clamp(global.SX_GAP, 0.0, 0.9) * (1.0 - clamp(global.SX_GROW, 0.0, 1.0) * b);
+            // a very bright slot fills its own gap (half of it on each end), decided by that slot's own
+            // light, so a gap closes only where both slots beside it are bright, and never as a row
+            float kf    = smoothstep(global.SX_FSTART, max(global.SX_FEND, global.SX_FSTART + 0.01), Vs);
+            float gap   = S * clamp(global.SX_GAP, 0.0, 0.9) * (1.0 - clamp(global.SX_GROW, 0.0, 1.0) * b)
+                        * (1.0 - clamp(global.SX_FILL, 0.0, 1.0) * kf);
             float L     = max(S - gap, 0.5);
             float yy    = yq - (floor(yq / S) + 0.5) * S;            // from this slot's centre, -S/2 .. S/2
             float vp    = gk_cover(yy, L, ev) + gk_cover(yy - S, L, ev) + gk_cover(yy + S, L, ev);
@@ -113,8 +117,6 @@ void main()
         float yq  = py - o - 0.5;
         float s0  = floor(yq / S) * S;                                  // this slot's start (yq units)
         float yy  = yq - s0 - 0.5 * S;                                  // from the slot centre
-        float gap = S * clamp(global.SX_GAP, 0.0, 0.9);
-        float L   = max(S - gap, 0.5);
         float cx  = (tri + 0.5) * T;
         float sxu = (pxs + (cx - px) / sxs) * params.OutputSize.z;
         vec3 C = vec3(0.0);
@@ -123,6 +125,10 @@ void main()
             C += texture(Source, vec2(sxu, ry * params.OutputSize.w)).rgb;
         }
         C = max(C / 6.0, vec3(0.0));
+        float Mf  = max(C.r, max(C.g, C.b));
+        float gap = S * clamp(global.SX_GAP, 0.0, 0.9)
+                  * (1.0 - clamp(global.SX_FILL, 0.0, 1.0) * smoothstep(global.SX_FSTART, max(global.SX_FEND, global.SX_FSTART + 0.01), Mf));
+        float L   = max(S - gap, 0.5);
         float Wc = T * clamp(global.SX_CELLW, 0.3, 1.0);
         float cell = gk_cover(px - cx, Wc, eh) * gk_cover(yy, L, ev);
         float cgain = (T / (Wc * (1.0 - 0.5 * eh))) * (S / (L * (1.0 - 0.5 * ev)));
