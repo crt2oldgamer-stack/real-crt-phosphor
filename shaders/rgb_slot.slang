@@ -2,6 +2,7 @@
 // Real CRT Phosphor v1.5 draft - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 // Pass 11 (slot mask presets only): the picture is emitted ONLY by red, green and blue phosphor slots.
 // A slot is one RGB triad wide and cut by thin dark gaps; the next triad's gaps sit half a slot lower (brick).
+// Every slot is the same whole number of screen rows and glows evenly (one colour per slot).
 // Brightness is carried by AREA, in two directions, so SDR still reaches full white:
 //   - across: each colour's stripe gets wider with its brightness (same rule as the aperture grille pass)
 //   - down:   a bright slot grows into its own gap; dark slots keep a thin, crisp gap
@@ -21,21 +22,6 @@ layout(location = 0) in vec2 vTexCoord;
 layout(location = 0) out vec4 FragColor;
 layout(set = 0, binding = 2) uniform sampler2D Source;   // beam image (linear, screen size)
 
-// Share of this output pixel (rows py-0.5 .. py+0.5) covered by the periodic gap of width g*P,
-// gaps centred on phase + m*P.
-float gapArea(float py, float phase, float P, float g, float e)
-{
-    if (g <= 0.0) return 0.0;
-    float width = g * P;
-    float d = mod(py - phase + 0.5 * P, P) - 0.5 * P;
-    float area = 0.0;
-    for (int j = -1; j <= 1; j++) {
-        float q = d - float(j) * P;
-        area += gk_stripePrimitive(q + 0.5, width, e) - gk_stripePrimitive(q - 0.5, width, e);
-    }
-    return clamp(area, 0.0, 1.0);
-}
-
 void main()
 {
     float T  = gk_triad(params.OutputSize.y);
@@ -54,21 +40,23 @@ void main()
     float e  = clamp(global.ST_EDGE, 0.05, 1.0);
     float tri = floor(px / T);
 
-    // slot rhythm: P = slot period (px). Gaps sit a quarter period below the seam between two
-    // scanlines in even triads and a quarter period above it in odd triads: still half a period apart
-    // (brick), and every slot meets the scanline beam the same way (mirrored), so all slots look alike.
-    // (Gaps on the seam in one column and on the beam centre in the next made one column look solid
-    // and the next one cut hard.)
+    // slot rhythm, snapped to whole screen pixels: every slot is Pi rows long (an odd number, so a slot
+    // has a middle row), the next triad's slots start floor(Pi/2) rows lower (brick). All slots share
+    // the same rows, the same length and the same gap, so none looks fused and none looks cut harder.
     float lines  = (OS.y / gk_box(OS.y)) / gk_rows(OS.y);
     float linePx = params.OutputSize.y / max(lines, 1.0);
     float P;
     if (global.SX_LOCK > 0.5) {
-        P = max(2.0, linePx * floor(clamp(global.SX_LINES, 1.0, 4.0) + 0.5));
+        P = linePx * floor(clamp(global.SX_LINES, 1.0, 4.0) + 0.5);
     } else {
-        P = max(2.0, T * clamp(global.SX_HEIGHT, 0.75, 4.0));
+        P = T * clamp(global.SX_HEIGHT, 0.75, 4.0);
     }
-    float g0 = clamp(global.SX_GAP, 0.0, 0.5);
-    float ge = clamp(global.SX_EDGE, 0.05, 1.0);
+    float Pi = max(3.0, 2.0 * floor(0.5 * P) + 1.0);               // nearest odd whole number of rows (at or below P+1)
+    if (abs(Pi - 2.0 - P) < abs(Pi - P)) Pi = max(3.0, Pi - 2.0);
+    float ry = floor(py);                                            // this pixel's row
+    // gap: a whole number of rows for dark slots (at least one), shrinking toward 0 in bright slots
+    float gl0 = max(1.0, floor(clamp(global.SX_GAP, 0.0, 0.5) * Pi + 0.5));
+    if (global.SX_GAP <= 0.0) gl0 = 0.0;
     float grow0 = clamp(global.SX_GROW, 0.0, 0.99);
 
     vec3 outc = vec3(0.0);
@@ -82,26 +70,28 @@ void main()
             float n = n0 + float(i);
             if (n > n1) break;
             float xc  = (n + off) * T;
-            float sxp = pxs + (xc + conv - px) / sxs;
-            float ph  = mod(n, 2.0) < 1.0 ? 0.25 * P : -0.25 * P;
-            // the slot this pixel belongs to in triad n: the beam centre of the scanline nearest to the
-            // slot's centre sets the stripe width and the gap size. A slot has straight sides and one length,
-            // and the brightness it reads never depends on where the slot falls between two scanlines.
-            float yc  = (floor((py - ph) / P) + 0.5) * P + ph;
-            float yl  = (floor(yc / linePx) + 0.5) * linePx;
-            float V   = max(texture(Source, vec2(sxp * params.OutputSize.z, y))[c], 0.0);
-            float Vc  = max(texture(Source, vec2(sxp * params.OutputSize.z, yl * params.OutputSize.w))[c], 0.0);
-            float b   = sqrt(clamp(Vc, 0.0, 1.0));
+            float sxu = (pxs + (xc + conv - px) / sxs) * params.OutputSize.z;
+            float o   = mod(n, 2.0) < 1.0 ? 0.0 : floor(0.5 * Pi);
+            float s0  = floor((ry - o) / Pi) * Pi + o;               // first row of this slot
+            float r   = ry - s0;                                     // row inside the slot, 0 .. Pi-1
+            // one colour per slot: the beam averaged over the slot's rows, so a slot glows evenly from
+            // end to end (no scanline ripple inside it) and keeps the light of the lines it covers
+            float V = 0.0;
+            for (int j = 0; j < 4; j++)
+                V += texture(Source, vec2(sxu, (s0 + (float(j) + 0.5) * Pi * 0.25) * params.OutputSize.w))[c];
+            V = max(V * 0.25, 0.0);
+            float b = sqrt(clamp(V, 0.0, 1.0));
             // across: width follows brightness, energy kept (same rule as the grille pass)
-            float s    = global.ST_DARK + (global.ST_BRIGHT - global.ST_DARK) * b;
-            float w    = (T / 3.0) * s;
+            float sw   = global.ST_DARK + (global.ST_BRIGHT - global.ST_DARK) * b;
+            float w    = (T / 3.0) * sw;
             float d    = px - xc;
             float prof = gk_stripePrimitive(d + 0.5, w, e) - gk_stripePrimitive(d - 0.5, w, e);
             float gain = T / (w * (1.0 - 0.5 * e));
-            // down: the gap shrinks only for bright slots, energy kept over the slot period
-            float g     = g0 * (1.0 - smoothstep(grow0, 1.0, b));
-            float open  = 1.0 - gapArea(py, ph, P, g, ge);
-            float vgain = 1.0 / (1.0 - g * (1.0 - 0.5 * ge));
+            // down: the slot is lit on rows 0 .. Pi-gl, the gap is its last gl rows; bright slots grow into
+            // the gap. Energy kept over the slot.
+            float gl    = gl0 * (1.0 - smoothstep(grow0, 1.0, b));
+            float open  = clamp(min(r + 1.0, Pi - gl) - r, 0.0, 1.0);
+            float vgain = Pi / max(Pi - gl, 1.0);
             outc[c] += V * prof * gain * open * vgain;
         }
     }
