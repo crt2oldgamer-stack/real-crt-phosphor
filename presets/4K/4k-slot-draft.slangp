@@ -1,0 +1,13 @@
+#reference "../../real-crt-phosphor-slot.slangp"
+# v1.5 draft: 4K SLOT MASK test preset. Same values as 4k-base.slangp, on the slot mask chain
+# (8-row slots, Megatron-style). The tested look; the older *-slot presets still use the grille chain.
+SOFT_ALL = "0.200000"
+LUMA_TAIL = "0.450000"
+PEAKING = "0.100000"
+CHROMA_TAIL = "1.150000"
+VERT_BLUR = "0.300000"
+MASK_PITCH = "4.500000"
+MELT_BRIGHT = "0.500000"
+CONVERGE = "0.400000"
+FINAL_BLUR = "0.500000"
+BRIGHT = "1.000000"
