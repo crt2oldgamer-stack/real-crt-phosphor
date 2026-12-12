@@ -8,8 +8,9 @@
 //     neighbours). The pass before (beam_slot) makes each colour's beam taller when that colour is
 //     brighter, so R, G and B show their strength as LENGTH.
 //   - slot ends and bar sides are smooth (anti-aliased soft edges), never cut on a whole pixel
-// SDR brightness (no HDR): a brighter colour's bar gets wider AND its slot longer (into its own gap),
-// energy kept, so bright colours fill more area instead of needing more nits.
+// SDR brightness (no HDR): a brighter colour's bar gets wider (energy kept), so bright colours fill more
+// area instead of needing more nits. Slot length and gap are fixed: every slot is the same size
+// (SX_GROW can still let bright slots grow into the gap; 0 = off).
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; } params;
 #include "params.inc"
 #include "params_slot.inc"
@@ -47,7 +48,10 @@ void main()
     float gpx = params.OutputSize.x / max(OS.x / gk_box(OS.y), 1.0);
     float tri = floor(px / T);
 
-    float S   = T * clamp(global.SX_LEN, 0.5, 4.0);              // slot period (slot + gap), screen rows
+    // slot period (slot + gap) in WHOLE screen rows, and the brick shift also whole rows: every slot then
+    // sits on the pixel grid the same way, so every slot has exactly the same length and the same gap
+    // (follows the triad pitch, so it scales with the output resolution)
+    float S   = max(3.0, floor(T * clamp(global.SX_LEN, 0.5, 4.0) + 0.5));
     float eh  = clamp(global.SX_SIDE, 0.05, 1.0);                 // bar side softness
     float ev  = clamp(global.SX_END, 0.05, 1.0);                  // slot end softness
     float wD  = global.SX_WDARK, wB = global.SX_WBRIGHT;
@@ -71,12 +75,14 @@ void main()
             float w     = (T / 3.0) * (wD + (wB - wD) * b);
             float hgain = T / (w * (1.0 - 0.5 * eh));
             float hp    = gk_cover(px - xc, w, eh);
-            // down: slots of period S, gaps shifted by half a slot on odd triads; the gap closes as the
-            // colour gets brighter (the slot grows longer), energy kept
+            // down: slots of period S, gaps shifted by half a slot (whole rows) on odd triads; fixed gap
+            // unless SX_GROW lets a bright colour close it, energy kept
             float gap   = S * clamp(global.SX_GAP, 0.0, 0.9) * (1.0 - clamp(global.SX_GROW, 0.0, 1.0) * b);
             float L     = max(S - gap, 0.5);
-            float o     = mod(n, 2.0) < 1.0 ? 0.0 : 0.5 * S;
-            float yy    = py - o - (floor((py - o) / S) + 0.5) * S;   // from this slot's centre, -S/2 .. S/2
+            float o     = mod(n, 2.0) < 1.0 ? 0.0 : floor(0.5 * S);
+            // slots start half a row in, so each gap is centred on ONE pixel row (not split over two)
+            float yq    = py - o - 0.5;
+            float yy    = yq - (floor(yq / S) + 0.5) * S;            // from this slot's centre, -S/2 .. S/2
             float vp    = gk_cover(yy, L, ev) + gk_cover(yy - S, L, ev) + gk_cover(yy + S, L, ev);
             float vgain = S / (L * (1.0 - 0.5 * ev));
             outc[c] += V * hp * hgain * vp * vgain;

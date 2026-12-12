@@ -107,7 +107,3 @@ scale13 = 1.0
 mipmap_input12 = false
 mipmap_input13 = false
 
-# v1.5 draft (rebuilt, Megatron-style slot mask), tuned at 4K: slots 1.5 triads long, narrower bars
-SX_LEN = "1.500000"
-SX_WBRIGHT = "0.900000"
-SX_SIDE = "0.400000"
