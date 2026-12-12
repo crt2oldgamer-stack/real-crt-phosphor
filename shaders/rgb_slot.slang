@@ -22,6 +22,33 @@ layout(location = 0) in vec2 vTexCoord;
 layout(location = 0) out vec4 FragColor;
 layout(set = 0, binding = 2) uniform sampler2D Source;   // beam image (linear, screen size)
 
+// where the slot of triad n that covers row ry starts, and how long it is (in screen rows)
+vec2 gk_slotSpan(float n, float ry, float Pi, float linePx)
+{
+    if (global.SX_SCAN > 0.5) {
+        // slots sit on the scanlines: a slot is SX_LINES whole scanlines long and its ends fall between two
+        // beams, where the picture is already dark; odd triads are shifted by half a slot (whole scanlines)
+        float L  = floor(clamp(global.SX_LINES, 1.0, 4.0) + 0.5);
+        float ol = mod(n, 2.0) < 1.0 ? 0.0 : floor(0.5 * L);
+        float lc = (ry + 0.5) / linePx;
+        return vec2((floor((lc - ol) / L) * L + ol) * linePx, L * linePx);
+    }
+    float o = mod(n, 2.0) < 1.0 ? 0.0 : floor(0.5 * Pi);
+    return vec2(floor((ry - o) / Pi) * Pi + o, Pi);
+}
+// how much of row ry is lit (1) or in the gap (0), for a slot starting at s0 with this length and gap
+float gk_slotLit(float ry, float s0, float span, float gl)
+{
+    if (global.SX_SCAN > 0.5) {
+        // the gap is centred on each slot end (between the beams)
+        float h = 0.5 * gl, e = s0 + span;
+        float cov = max(min(ry + 1.0, s0 + h) - max(ry, s0 - h), 0.0) + max(min(ry + 1.0, e + h) - max(ry, e - h), 0.0);
+        return 1.0 - clamp(cov, 0.0, 1.0);
+    }
+    float r = ry - s0;
+    return clamp(min(r + 1.0, span - gl) - r, 0.0, 1.0);
+}
+
 void main()
 {
     float T  = gk_triad(params.OutputSize.y);
@@ -56,10 +83,11 @@ void main()
     if (global.SX_ROWS > 0.5) Pi = max(3.0, 2.0 * floor(0.5 * floor(global.SX_ROWS + 0.5)) + 1.0);   // fixed length, odd
     float ry = floor(py);                                            // this pixel's row
     // gap: a whole number of rows for dark slots (at least one), shrinking toward 0 in bright slots
-    float gl0 = max(1.0, floor(clamp(global.SX_GAP, 0.0, 0.5) * Pi + 0.5));
+    float Pg  = global.SX_SCAN > 0.5 ? linePx * floor(clamp(global.SX_LINES, 1.0, 4.0) + 0.5) : Pi;
+    float gl0 = max(1.0, floor(clamp(global.SX_GAP, 0.0, 0.5) * Pg + 0.5));
     if (global.SX_GAP <= 0.0) gl0 = 0.0;
     // a gap thinner than one row is drawn as one dimmer row: still the same in every slot
-    if (global.SX_GAPPX > 0.0) gl0 = min(global.SX_GAPPX, Pi - 1.0);
+    if (global.SX_GAPPX > 0.0) gl0 = min(global.SX_GAPPX, Pg - 1.0);
     float grow0 = clamp(global.SX_GROW, 0.0, 0.99);
 
     vec3 outc = vec3(0.0);
@@ -74,14 +102,13 @@ void main()
             if (n > n1) break;
             float xc  = (n + off) * T;
             float sxu = (pxs + (xc + conv - px) / sxs) * params.OutputSize.z;
-            float o   = mod(n, 2.0) < 1.0 ? 0.0 : floor(0.5 * Pi);
-            float s0  = floor((ry - o) / Pi) * Pi + o;               // first row of this slot
-            float r   = ry - s0;                                     // row inside the slot, 0 .. Pi-1
+            vec2  sp  = gk_slotSpan(n, ry, Pi, linePx);              // first row of this slot, its length
+            float s0  = sp.x;
             // one colour per slot: the beam averaged over the slot's rows, so a slot glows evenly from
             // end to end (no scanline ripple inside it) and keeps the light of the lines it covers
             float V = 0.0;
             for (int j = 0; j < 4; j++)
-                V += texture(Source, vec2(sxu, (s0 + (float(j) + 0.5) * Pi * 0.25) * params.OutputSize.w))[c];
+                V += texture(Source, vec2(sxu, (s0 + (float(j) + 0.5) * sp.y * 0.25) * params.OutputSize.w))[c];
             V = max(V * 0.25, 0.0);
             // beam shape inside the slot (SX_BEAM): 0 = evenly lit slot, 1 = the scanline's own vertical
             // profile, so in dark colours only the slots at the beam centre light fully (slot ends fade)
@@ -97,12 +124,12 @@ void main()
             // down: the slot is lit on rows 0 .. Pi-gl, the gap is its last gl rows; bright slots grow into
             // the gap. Energy kept over the slot.
             float gl    = gl0 * (1.0 - smoothstep(grow0, 1.0, b));
-            float lit   = clamp(min(r + 1.0, Pi - gl) - r, 0.0, 1.0);
+            float lit   = gk_slotLit(ry, s0, sp.y, gl);
             // light spreading in the glass and phosphor: the slot's own colour glows into its gap, only
             // up and down inside its own stripe (never sideways into the next triad), more for bright slots
             float bleed = clamp(global.SX_BLEED, 0.0, 1.0) * b;
             float open  = lit + (1.0 - lit) * bleed;
-            float vgain = Pi / max(Pi - gl * (1.0 - bleed), 1.0);
+            float vgain = sp.y / max(sp.y - gl * (1.0 - bleed), 1.0);
             outc[c] += V * prof * gain * open * vgain;
         }
     }
@@ -110,21 +137,20 @@ void main()
     // (R, G and B blend into one cell). Never sideways into the next triad, so the brick pattern and
     // the gaps stay where they are. Same melt amounts as the grille pass, so highlights keep their light.
     {
-        float o   = mod(tri, 2.0) < 1.0 ? 0.0 : floor(0.5 * Pi);
-        float s0  = floor((ry - o) / Pi) * Pi + o;
-        float r   = ry - s0;
+        vec2  sp  = gk_slotSpan(tri, ry, Pi, linePx);
+        float s0  = sp.x;
         float sxu = (pxs + ((tri + 0.5) * T - px) / sxs) * params.OutputSize.z;
         vec3 C = vec3(0.0);
         for (int j = 0; j < 4; j++)
-            C += texture(Source, vec2(sxu, (s0 + (float(j) + 0.5) * Pi * 0.25) * params.OutputSize.w)).rgb;
+            C += texture(Source, vec2(sxu, (s0 + (float(j) + 0.5) * sp.y * 0.25) * params.OutputSize.w)).rgb;
         C = max(C * 0.25, vec3(0.0));
         C = mix(C, max(texture(Source, vec2(sxu, (ry + 0.5) * params.OutputSize.w)).rgb, vec3(0.0)), clamp(global.SX_BEAM, 0.0, 1.0));
         float b     = sqrt(clamp(max(C.r, max(C.g, C.b)), 0.0, 1.0));
         float gl    = gl0 * (1.0 - smoothstep(grow0, 1.0, b));
-        float lit   = clamp(min(r + 1.0, Pi - gl) - r, 0.0, 1.0);
+        float lit   = gk_slotLit(ry, s0, sp.y, gl);
         float bleed = clamp(global.SX_BLEED, 0.0, 1.0) * b;
         float open  = lit + (1.0 - lit) * bleed;
-        float vgain = Pi / max(Pi - gl * (1.0 - bleed), 1.0);
+        float vgain = sp.y / max(sp.y - gl * (1.0 - bleed), 1.0);
         vec3 cell = C * open * vgain;
         vec3 h0 = texture(Source, vTexCoord).rgb;
         float L = max(h0.r, max(h0.g, h0.b));
