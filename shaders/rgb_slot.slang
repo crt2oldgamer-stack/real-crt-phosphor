@@ -58,6 +58,8 @@ void main()
     // gap: a whole number of rows for dark slots (at least one), shrinking toward 0 in bright slots
     float gl0 = max(1.0, floor(clamp(global.SX_GAP, 0.0, 0.5) * Pi + 0.5));
     if (global.SX_GAP <= 0.0) gl0 = 0.0;
+    // a gap thinner than one row is drawn as one dimmer row: still the same in every slot
+    if (global.SX_GAPPX > 0.0) gl0 = min(global.SX_GAPPX, Pi - 1.0);
     float grow0 = clamp(global.SX_GROW, 0.0, 0.99);
 
     vec3 outc = vec3(0.0);
