@@ -53,6 +53,7 @@ void main()
     }
     float Pi = max(3.0, 2.0 * floor(0.5 * P) + 1.0);               // nearest odd whole number of rows (at or below P+1)
     if (abs(Pi - 2.0 - P) < abs(Pi - P)) Pi = max(3.0, Pi - 2.0);
+    if (global.SX_ROWS > 0.5) Pi = max(3.0, 2.0 * floor(0.5 * floor(global.SX_ROWS + 0.5)) + 1.0);   // fixed length, odd
     float ry = floor(py);                                            // this pixel's row
     // gap: a whole number of rows for dark slots (at least one), shrinking toward 0 in bright slots
     float gl0 = max(1.0, floor(clamp(global.SX_GAP, 0.0, 0.5) * Pi + 0.5));
