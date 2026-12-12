@@ -107,3 +107,7 @@ scale13 = 1.0
 mipmap_input12 = false
 mipmap_input13 = false
 
+
+# v1.5 draft, tuned at 4K: 8-row slots (1.8 triads), gap kept at about 0.7 px
+SX_LEN = "1.800000"
+SX_GAP = "0.090000"
