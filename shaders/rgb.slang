@@ -16,16 +16,14 @@ void main() { gl_Position = global.MVP * Position; vTexCoord = TexCoord; }
 layout(location = 0) in vec2 vTexCoord;
 layout(location = 0) out vec4 FragColor;
 layout(set = 0, binding = 2) uniform sampler2D Source;   // beam image (linear, screen size)
-// Pixel-area average of a periodic horizontal bridge (dark gap).
+// Pixel-area average of a periodic horizontal bridge (dark gap): the share of this
+// output pixel that the gap covers (0..1).
 // P >= 2, gap width <= 0.6*P: the nearest bridge and its two neighbours
 // cover every bridge that can intersect this output pixel.
-// Divide by the open-area mean, so constant illumination retains its mean
-// linear energy over a continuous vertical period. The beam itself is not
-// averaged vertically, preserving source detail and existing scanlines.
-float slotEmission(float py, float phase, float P)
+float slotArea(float py, float phase, float P)
 {
     float gap = clamp(global.SLOT_GAP, 0.0, 0.6);
-    if (gap <= 0.0) return 1.0;
+    if (gap <= 0.0) return 0.0;
     float edge = clamp(global.SLOT_EDGE, 0.05, 1.0);
     float width = gap * P;
     float d = mod(py - phase + 0.5 * P, P) - 0.5 * P;
@@ -42,11 +40,19 @@ float slotEmission(float py, float phase, float P)
                   - gk_stripePrimitive(q - 0.5, width, edge);
         }
     }
-    // v1.1: gap depth. 1 = the gap goes fully dark, lower values leave some light in it
-    // (phosphor glow / glass scatter on a real tube). The open area is rescaled so the average
-    // light stays the same, as before.
-    float depth = clamp(global.SLOT_DEPTH, 0.0, 1.0);
-    return (1.0 - depth * clamp(area, 0.0, 1.0)) / (1.0 - depth * gap * (1.0 - 0.5 * edge));
+    return clamp(area, 0.0, 1.0);
+}
+// Light let through at this pixel for a gap of the given depth.
+// v1.1: gap depth. 1 = the gap goes fully dark, lower values leave some light in it
+// (phosphor glow / glass scatter on a real tube). Divided by the open-area mean, so constant
+// illumination keeps its mean linear energy over a whole slot period, whatever the depth.
+// The beam itself is not averaged vertically, preserving source detail and existing scanlines.
+float slotGate(float area, float depth)
+{
+    float gap = clamp(global.SLOT_GAP, 0.0, 0.6);
+    if (gap <= 0.0) return 1.0;
+    float edge = clamp(global.SLOT_EDGE, 0.05, 1.0);
+    return (1.0 - depth * area) / (1.0 - depth * gap * (1.0 - 0.5 * edge));
 }
 
 void main()
@@ -71,6 +77,9 @@ void main()
     vec3 outc = vec3(0.0);
     bool slot = global.MASK_TYPE > 0.5;
     vec2 gates = vec2(1.0);
+    vec2 areas = vec2(0.0);
+    float depth0 = clamp(global.SLOT_DEPTH, 0.0, 1.0);
+    float fill = clamp(global.SLOT_FILL, 0.0, 1.0);
     float yW = y;                                             // row that sets the stripe WIDTH
     if (slot) {
         float py = vTexCoord.y * params.OutputSize.y;
@@ -81,10 +90,11 @@ void main()
             // No beating between the slot rhythm and the scanline rhythm.
             float lines  = (OS.y / gk_box(OS.y)) / gk_rows(OS.y);
             float linePx = params.OutputSize.y / max(lines, 1.0);
-            float nl = floor(clamp(global.SLOT_LINES, 2.0, 4.0) + 0.5);
+            float nl = floor(clamp(global.SLOT_LINES, 1.0, 4.0) + 0.5);
             float va = clamp(global.SLOT_VADJ, 0.5, 2.0);        // vertical pitch fine-tune (1 = exactly on the scanlines)
             P  = max(2.0, linePx * nl * va);
-            ph = floor(nl * 0.5 + 0.5) * linePx * va;
+            // one-line slots: the neighbouring column's gap sits in the middle of the beam
+            ph = nl < 1.5 ? 0.5 * P : floor(nl * 0.5 + 0.5) * linePx * va;
             // straight slot sides: take the stripe width from this scanline's brightest row, so the width
             // does not pinch toward the seams (that pinch is what made slots look like bones / hexagons)
             if (global.SLOT_SHAPE > 0.5) yW = (floor(py / linePx) + 0.5) * linePx * params.OutputSize.w;
@@ -93,7 +103,8 @@ void main()
             P  = max(2.0, T * clamp(global.SLOT_HEIGHT, 0.75, 4.0));
             ph = 0.5 * P;
         }
-        gates = vec2(slotEmission(py, 0.0, P), slotEmission(py, ph, P));
+        areas = vec2(slotArea(py, 0.0, P), slotArea(py, ph, P));
+        gates = vec2(slotGate(areas.x, depth0), slotGate(areas.y, depth0));
     }
     // v0.4: only the stripes that can actually reach this pixel are evaluated.
     // A stripe adds exactly zero once it is farther than (half its widest width + half a pixel),
@@ -119,8 +130,10 @@ void main()
             float prof = gk_stripePrimitive(d + 0.5, w, e) - gk_stripePrimitive(d - 0.5, w, e);
             float gain = T / (w * (1.0 - 0.5 * e));           // the stripe carries its colour for the whole triad
             if (slot) {
-                float gate = mod(n, 2.0) < 1.0 ? gates.x : gates.y;
-                outc[c] += V * prof * gain * gate;
+                float ar = mod(n, 2.0) < 1.0 ? areas.x : areas.y;
+                // v1.5 option: a bright slot's light spreads over the bridge, a dark one keeps a crisp gap
+                float dep = depth0 * (1.0 - fill * sqrt(clamp(Vw, 0.0, 1.0)));
+                outc[c] += V * prof * gain * slotGate(ar, dep);
             } else {
                 outc[c] += V * prof * gain;
             }
