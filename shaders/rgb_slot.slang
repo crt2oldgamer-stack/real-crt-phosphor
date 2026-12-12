@@ -54,12 +54,15 @@ void main()
     float e  = clamp(global.ST_EDGE, 0.05, 1.0);
     float tri = floor(px / T);
 
-    // slot rhythm: P = slot period (px). Even triads have their gap centred at 0 (on the seam between
-    // scanlines when following them), odd triads half a period lower.
+    // slot rhythm: P = slot period (px). Gaps sit a quarter period below the seam between two
+    // scanlines in even triads and a quarter period above it in odd triads: still half a period apart
+    // (brick), and every slot meets the scanline beam the same way (mirrored), so all slots look alike.
+    // (Gaps on the seam in one column and on the beam centre in the next made one column look solid
+    // and the next one cut hard.)
+    float lines  = (OS.y / gk_box(OS.y)) / gk_rows(OS.y);
+    float linePx = params.OutputSize.y / max(lines, 1.0);
     float P;
     if (global.SX_LOCK > 0.5) {
-        float lines  = (OS.y / gk_box(OS.y)) / gk_rows(OS.y);
-        float linePx = params.OutputSize.y / max(lines, 1.0);
         P = max(2.0, linePx * floor(clamp(global.SX_LINES, 1.0, 4.0) + 0.5));
     } else {
         P = max(2.0, T * clamp(global.SX_HEIGHT, 0.75, 4.0));
@@ -80,12 +83,14 @@ void main()
             if (n > n1) break;
             float xc  = (n + off) * T;
             float sxp = pxs + (xc + conv - px) / sxs;
-            float ph  = mod(n, 2.0) < 1.0 ? 0.0 : 0.5 * P;
-            // the slot this pixel belongs to in triad n: its centre row sets the stripe width and the
-            // gap size, so a slot has straight sides and one length (a real cell, not a pinched blob)
+            float ph  = mod(n, 2.0) < 1.0 ? 0.25 * P : -0.25 * P;
+            // the slot this pixel belongs to in triad n: the beam centre of the scanline nearest to the
+            // slot's centre sets the stripe width and the gap size. A slot has straight sides and one length,
+            // and the brightness it reads never depends on where the slot falls between two scanlines.
             float yc  = (floor((py - ph) / P) + 0.5) * P + ph;
+            float yl  = (floor(yc / linePx) + 0.5) * linePx;
             float V   = max(texture(Source, vec2(sxp * params.OutputSize.z, y))[c], 0.0);
-            float Vc  = max(texture(Source, vec2(sxp * params.OutputSize.z, yc * params.OutputSize.w))[c], 0.0);
+            float Vc  = max(texture(Source, vec2(sxp * params.OutputSize.z, yl * params.OutputSize.w))[c], 0.0);
             float b   = sqrt(clamp(Vc, 0.0, 1.0));
             // across: width follows brightness, energy kept (same rule as the grille pass)
             float s    = global.ST_DARK + (global.ST_BRIGHT - global.ST_DARK) * b;
