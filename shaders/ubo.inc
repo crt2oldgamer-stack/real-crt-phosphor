@@ -11,6 +11,6 @@ layout(std140, set = 0, binding = 0) uniform UBO
     float GK_INFO, GK_SP1, GK_SP2, GK_SP3, GK_SP4, GK_SP5, GK_SP6, GK_SP7, GK_SP8, GK_SLOT;
     float GK_SP9, GK_AG, AFTERGLOW, AG_TIME, AG_RED;
     float GK_SP10, GK_CURVE, CURVATURE, CORNER, VIGNETTE, MASK_CURVE;
-    float PRESCALE, SLOT_FILL;
+    float PRESCALE;
 } global;
 vec3 gk_toLinear(vec3 c) { return pow(clamp(c, 0.0, 1.0), vec3(2.2 * global.GAMMA_IN)) * vec3(global.WP_R, global.WP_G, global.WP_B); }

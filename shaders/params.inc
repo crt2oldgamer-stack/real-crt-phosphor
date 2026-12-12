@@ -60,13 +60,12 @@
 #pragma parameter GK_SLOT "[ MASK TYPE / SLOT MASK ]" 0.0 0.0 0.0 1.0
 #pragma parameter MASK_TYPE "    Mask type: 0 Grille / 1 Slot" 0.0 0.0 1.0 1.0
 #pragma parameter SLOT_LOCK "    Slot follows scanlines: 0 off / 1 on" 1.0 0.0 1.0 1.0
-#pragma parameter SLOT_LINES "    Slot height in scanlines (when following)" 2.0 1.0 4.0 1.0
+#pragma parameter SLOT_LINES "    Slot height in scanlines (when following)" 2.0 2.0 4.0 1.0
 #pragma parameter SLOT_VADJ "    Slot vertical pitch adjust (1 = on scanlines)" 1.0 0.5 2.0 0.01
 #pragma parameter SLOT_SHAPE "    Slot straight sides (when following)" 1.0 0.0 1.0 1.0
 #pragma parameter SLOT_HEIGHT "    Slot vertical pitch, free mode (x RGB triad)" 1.5 0.75 4.0 0.05
 #pragma parameter SLOT_GAP "    Slot gap fraction" 0.22 0.0 0.6 0.01
 #pragma parameter SLOT_DEPTH "    Slot gap depth (1 = fully dark)" 0.6 0.0 1.0 0.05
-#pragma parameter SLOT_FILL "    Bright slots cover the gap (0 = off)" 0.0 0.0 1.0 0.05
 #pragma parameter SLOT_EDGE "    Slot gap edge softness" 0.35 0.05 1.0 0.05
 #pragma parameter SLOT_MELT "    Slot gap fill in highlight glow" 0.65 0.0 1.0 0.05
 #pragma parameter GK_SP9 " " 0.0 0.0 0.0 1.0
