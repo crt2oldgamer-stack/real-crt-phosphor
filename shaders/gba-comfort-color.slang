@@ -72,7 +72,8 @@ vec3 limitGBA(vec3 c)
     float s = st * pow(smoothstep(0.0, 1.0, e / x), global.GBA_PURE);
     float xx = x - s * (1.0 - global.GBA_KEEP) * g;
     float sc = 1.0 + (xx / x - 1.0) * global.GBA_DIM;
-    vec3 r = c * sc; r[k] = xx;
+    vec3 r = c * sc;
+    r = mix(r, vec3(xx), vec3(equal(ivec3(0, 1, 2), ivec3(k))));   // = r[k] = xx (D3D11 cannot write r[k])
     r = mix(r, vec3(dot(r, vec3(0.299, 0.587, 0.114))), global.GBA_WASH * s);
     // deep blues with no white in them (space, sea) sink further; fades in as blue clearly leads (none at teal)
     if (k == 2) r *= 1.0 - global.GBA_DEEP * smoothstep(0.0, 0.6, e / x) * pow(1.0 - min(c.r, c.g) / x, 6.0);
@@ -94,7 +95,8 @@ vec3 limitSecond(vec3 c)
     float L = dot(c, vec3(0.299, 0.587, 0.114));
     float a = global.GBA_SECOND * pair * smoothstep(0.15, global.GBA_START + 0.25, L);  // same for all bright shades
     float f = 1.0 - 0.5 * a;
-    vec3 r = c * f; r[j] = m * (1.0 + (f - 1.0) * global.GBA_DIM);
+    vec3 r = c * f;
+    r = mix(r, vec3(m * (1.0 + (f - 1.0) * global.GBA_DIM)), vec3(equal(ivec3(0, 1, 2), ivec3(j))));   // = r[j] = ...
     return mix(r, vec3(dot(r, vec3(0.299, 0.587, 0.114))), global.GBA_WASH * 0.5 * a);
 }
 // Violet toward blue: GBA artists often painted blue mechs violet (hue 255-285) so they stood out from blue

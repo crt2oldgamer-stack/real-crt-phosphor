@@ -1,0 +1,3 @@
+#reference "ally-base-lite.slangp"
+# Lite: same values as presets/Ally/ally-ps1.slangp of the full version.
+# Ally PS1: only the values that differ from the base. Per-game tweaks: load this, then Save Game Preset.

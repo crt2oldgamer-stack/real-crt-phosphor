@@ -1,0 +1,4 @@
+#reference "4k-base-lite.slangp"
+# Lite: same values as presets/4K/4k-sfc.slangp of the full version.
+# 4K SFC (Super Famicom): only the values that differ from the base. Per-game tweaks: load this, then Save Game Preset.
+LUMA_BLUR = "0.700000"

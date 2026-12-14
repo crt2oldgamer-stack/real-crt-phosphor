@@ -1,0 +1,5 @@
+#reference "ally-sfc-lite.slangp"
+# Lite: same values as presets/Ally/ally-sfc-slot.slangp of the full version.
+# Ally SFC slot mask: same settings, slot mask with a finer pitch (3) so the slots do not look harsh.
+MASK_TYPE = "1.000000"
+MASK_PITCH = "3.000000"

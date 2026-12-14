@@ -1,5 +1,5 @@
 #version 450
-// Real CRT Phosphor v1.4.3 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.5.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 // Pass 1: composite-style dither blending (static). 1-pixel alternating columns (A B A B) - the Mega Drive
 // "fake transparency" trick - are melted together the way a composite TV did, without any moving artifacts.
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; } params;
@@ -10,6 +10,9 @@ layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 Ou
 layout(location = 0) in vec4 Position;
 layout(location = 1) in vec2 TexCoord;
 layout(location = 0) out vec2 vTexCoord;
+// v1.5: the whole buffer is drawn with RetroArch's own texture coordinates; outside the top-left 1/N corner the
+// fragment stage discards at once. (v1.4.4 shrank the quad to the corner in this stage; with SwanStation, after a
+// wider screen such as FF7's status screen, the corner came out 1-2 px short and kept old pictures at the right edge.)
 void main() { gl_Position = global.MVP * Position; vTexCoord = TexCoord; }
 #pragma stage fragment
 layout(location = 0) in vec2 vTexCoord;
@@ -27,11 +30,14 @@ void main()
 {
     vec3 c0 = texture(Source, vTexCoord).rgb;
     if (global.DITHER < 0.01) { FragColor = vec4(c0, 1.0); return; }
-    float N = gk_box(params.SourceSize.y);
-    vec2 s = vec2(N * params.SourceSize.z, 0.0);
-    vec3 l1 = texture(Source, vTexCoord - s).rgb,       r1 = texture(Source, vTexCoord + s).rgb;
-    vec3 l2 = texture(Source, vTexCoord - 2.0 * s).rgb, r2 = texture(Source, vTexCoord + 2.0 * s).rgb;
-    vec3 l3 = texture(Source, vTexCoord - 3.0 * s).rgb, r3 = texture(Source, vTexCoord + 3.0 * s).rgb;
+    float N = gk_box(params.SourceSize.xy);
+    float cN = gk_cmp(params.SourceSize.xy);              // v1.4.4 compact layout
+    if (gk_skip(vTexCoord, params.SourceSize, cN)) { discard; }
+    vec4 SS = params.SourceSize;
+    vec2 s = vec2(N / cN * SS.z, 0.0);
+    vec3 l1 = texture(Source, gk_cc(vTexCoord - s, SS, cN)).rgb,       r1 = texture(Source, gk_cc(vTexCoord + s, SS, cN)).rgb;
+    vec3 l2 = texture(Source, gk_cc(vTexCoord - 2.0 * s, SS, cN)).rgb, r2 = texture(Source, gk_cc(vTexCoord + 2.0 * s, SS, cN)).rgb;
+    vec3 l3 = texture(Source, gk_cc(vTexCoord - 3.0 * s, SS, cN)).rgb, r3 = texture(Source, gk_cc(vTexCoord + 3.0 * s, SS, cN)).rgb;
     float w = gk_isdit(l2, l1, c0, r1, r2);
     // also melt the last column at the edge of a dithered area, so no hard stripe is left at its border
     w = max(w, 0.5 * max(gk_isdit(l3, l2, l1, c0, r1), gk_isdit(l1, c0, r1, r2, r3)));

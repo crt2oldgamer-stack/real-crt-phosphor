@@ -1,0 +1,27 @@
+#reference "../../real-crt-phosphor-slot.slangp"
+# 1080p SLOT MASK default (ROG Ally and other 1080p screens).
+# Same values as presets/4K/4k-slot.slangp, but slot length 1.8 (6 rows): a 1080p pixel is twice
+# as big as a 4K pixel, so 4K's long slots (3.0) would cut letter strokes into long bricks.
+# Signal: light spreading kept low on purpose, so text stays easy to read.
+LUMA_BLUR = "0.100000"
+LUMA_TAIL = "0.200000"
+PEAKING = "0.000000"
+CHROMA_BLUR = "0.700000"
+CHROMA_TAIL = "0.450000"
+SATURATION = "1.250000"
+LV_BLACK = "0.040000"
+LV_WHITE = "0.930000"
+S_LOW = "0.250000"
+BEAM_DARK = "0.240000"
+# Slot mask: triad 3 px (the smallest possible: one pixel per R, G, B), slot length 1.8.
+MASK_PITCH = "3.000000"
+SX_LEN = "1.800000"
+SX_GAP = "0.380000"
+SX_GROW = "0.700000"
+SX_WDARK = "1.350000"
+SX_CLUMP = "0.550000"
+SX_CVERT = "2.000000"
+SX_FILL = "0.500000"
+SX_FSTART = "0.300000"
+SX_HALO = "0.240000"
+SX_HALO_R = "0.750000"

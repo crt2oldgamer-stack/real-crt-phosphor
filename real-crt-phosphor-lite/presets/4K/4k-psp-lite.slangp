@@ -1,0 +1,5 @@
+#reference "4k-base-lite.slangp"
+# Lite: same values as presets/4K/4k-psp.slangp of the full version.
+# 4K PSP: only the values that differ from the base. Per-game tweaks: load this, then Save Game Preset.
+LUMA_BLUR = "0.900000"
+LUMA_TAIL = "1.100000"

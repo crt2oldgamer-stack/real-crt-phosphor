@@ -1,0 +1,78 @@
+# Real CRT Phosphor Lite v1.5.0 - for low-end Android handhelds. AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+# 10 passes. For low-end devices: no curvature, no afterglow, the blur after the RGB split is folded into beam/rgb,
+# beam drawn at 1/3 screen width. Lightest at 1x (native) pictures; 2x-4x core upscales still work (averaged in pass 0).
+shaders = 10
+
+shader0 = shaders/box.slang
+alias0 = "Box"
+filter_linear0 = false
+wrap_mode0 = clamp_to_edge
+scale_type0 = source
+scale0 = 1.0
+
+shader1 = shaders/dither.slang
+alias1 = "Dithered"
+filter_linear1 = false
+wrap_mode1 = clamp_to_edge
+scale_type1 = source
+scale1 = 1.0
+
+shader2 = shaders/soft.slang
+alias2 = "Dither"
+filter_linear2 = false
+wrap_mode2 = clamp_to_edge
+scale_type2 = source
+scale2 = 1.0
+
+shader3 = shaders/kern.slang
+alias3 = "Kern"
+filter_linear3 = false
+wrap_mode3 = clamp_to_edge
+float_framebuffer3 = true
+scale_type3 = source
+scale3 = 1.0
+
+shader4 = shaders/signal.slang
+alias4 = "SignalH"
+filter_linear4 = false
+wrap_mode4 = clamp_to_edge
+scale_type4 = source
+scale4 = 1.0
+
+shader5 = shaders/vblur.slang
+alias5 = "Signal"
+filter_linear5 = false
+wrap_mode5 = clamp_to_edge
+float_framebuffer5 = true
+scale_type5 = source
+scale5 = 1.0
+
+shader6 = shaders/glow_h.slang
+filter_linear6 = false
+wrap_mode6 = clamp_to_edge
+float_framebuffer6 = true
+scale_type6 = source
+scale6 = 1.0
+
+shader7 = shaders/glow_v.slang
+alias7 = "Glow"
+filter_linear7 = true
+wrap_mode7 = clamp_to_edge
+float_framebuffer7 = true
+scale_type7 = source
+scale7 = 1.0
+
+shader8 = shaders/beam.slang
+filter_linear8 = true
+wrap_mode8 = clamp_to_edge
+float_framebuffer8 = true
+scale_type_x8 = viewport
+scale_x8 = 0.333333
+scale_type_y8 = viewport
+scale_y8 = 1.0
+
+shader9 = shaders/rgb.slang
+filter_linear9 = true
+wrap_mode9 = clamp_to_edge
+scale_type9 = viewport
+scale9 = 1.0

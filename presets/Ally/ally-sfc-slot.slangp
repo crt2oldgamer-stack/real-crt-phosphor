@@ -1,4 +1,4 @@
-#reference "ally-sfc.slangp"
-# Ally SFC slot mask: same settings, slot mask with a finer pitch (3) so the slots do not look harsh.
-MASK_TYPE = "1.000000"
-MASK_PITCH = "3.000000"
+#reference "ally-slot.slangp"
+# 1080p SFC slot mask. Same as ally-slot.slangp, plus slot cover on bright colours
+# (same as 4k-sfc-slot): fills big text strokes so the slot grid does not show through them.
+SX_COVB = "0.300000"

@@ -1,5 +1,5 @@
 #version 450
-// Real CRT Phosphor v1.4.3 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.5.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 // Pass 4: analog signal path - luma/chroma low-pass with rightward smear, TV peaking, hue/saturation, levels + S-curve
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; vec4 DitherSize; vec4 KernSize; } params;
 #include "params.inc"
@@ -9,6 +9,9 @@ layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 Ou
 layout(location = 0) in vec4 Position;
 layout(location = 1) in vec2 TexCoord;
 layout(location = 0) out vec2 vTexCoord;
+// v1.5: the whole buffer is drawn with RetroArch's own texture coordinates; outside the top-left 1/N corner the
+// fragment stage discards at once. (v1.4.4 shrank the quad to the corner in this stage; with SwanStation, after a
+// wider screen such as FF7's status screen, the corner came out 1-2 px short and kept old pictures at the right edge.)
 void main() { gl_Position = global.MVP * Position; vTexCoord = TexCoord; }
 #pragma stage fragment
 layout(location = 0) in vec2 vTexCoord;
@@ -18,10 +21,12 @@ layout(set = 0, binding = 3) uniform sampler2D Kern;     // filter weights
 void main()
 {
     vec4 DS = params.DitherSize;
-    float N  = gk_box(DS.y);
+    float N  = gk_box(DS.xy);
     float nW = DS.x / N;
-    float k  = gk_ks(nW, DS.y);                      // v1.4.1/v1.4.2: reach of the filter (wide mode: stretched 256 filter)
-    vec2 stp = vec2(N * DS.z, 0.0);                  // one native pixel
+    float k  = gk_ks(nW, DS.xy);                      // v1.4.1/v1.4.2: reach of the filter (wide mode: stretched 256 filter)
+    float cN = gk_cmp(DS.xy);                         // v1.4.4 compact layout
+    if (gk_skip(vTexCoord, DS, cN)) { discard; }
+    vec2 stp = vec2(N / cN * DS.z, 0.0);             // one native pixel
 
     float sY  = global.LUMA_BLUR * k;
     float tY  = global.LUMA_TAIL * k;
@@ -39,7 +44,7 @@ void main()
         if (j < lo) continue;
         if (j > hi) break;
         float t = float(j);
-        vec3 yiq = gk_toYIQ(texture(Dither, vTexCoord - t * stp).rgb);
+        vec3 yiq = gk_toYIQ(texture(Dither, gk_cc(vTexCoord - t * stp, DS, cN)).rgb);
         vec3 wk = texture(Kern, vec2((t + 32.5) * params.KernSize.z, 0.5 * params.KernSize.w)).rgb;
         float w1 = wk.r, w2 = wk.g, w3 = wk.b;
         Y1 += w1 * yiq.x; W1 += w1;

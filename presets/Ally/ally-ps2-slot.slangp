@@ -1,4 +1,3 @@
-#reference "ally-ps2.slangp"
-# Ally PS2 slot mask: same settings, slot mask with a finer pitch (3) so the slots do not look harsh.
-MASK_TYPE = "1.000000"
-MASK_PITCH = "3.000000"
+#reference "ally-slot.slangp"
+# Ally PS2 slot mask: the slot mask preset as it is. The slot mask keeps the signal blur low (text reads best),
+# so the PS2 blur values of ally-ps2 are not used here. Per-game tweaks: load this, then Save Game Preset.

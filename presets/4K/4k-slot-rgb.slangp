@@ -1,0 +1,12 @@
+#reference "4k-slot.slangp"
+# slot mask + RGB (SCART / JP-21 / RGB monitor): the sharpest signal.
+# No rainbow, no grain, colour as sharp as brightness.
+# Turn the core's own NTSC / RF / blur filter OFF, or the picture is filtered twice.
+LUMA_BLUR = "0.100000"
+LUMA_TAIL = "0.200000"
+CHROMA_BLUR = "0.200000"
+CHROMA_TAIL = "0.100000"
+SX_RF = "0.000000"
+SX_HSHARP = "1.000000"
+SX_HGAM = "1.000000"
+DITHER = "0.000000"

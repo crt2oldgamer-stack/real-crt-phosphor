@@ -1,5 +1,5 @@
-// Real CRT Phosphor v1.4.3 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
-#pragma parameter GK_TITLE "=== Real CRT Phosphor v1.4.3 ===" 0.0 0.0 0.0 1.0
+// Real CRT Phosphor v1.5.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+#pragma parameter GK_TITLE "=== Real CRT Phosphor v1.5.0 ===" 0.0 0.0 0.0 1.0
 #pragma parameter GK_INFO "    AI-assisted by Claude / ChatGPT - see LICENSE.txt" 0.0 0.0 0.0 1.0
 #pragma parameter GK_SP1 " " 0.0 0.0 0.0 1.0
 #pragma parameter GK_IN "[ INPUT ]  (0 = auto)" 0.0 0.0 0.0 1.0
@@ -37,17 +37,9 @@
 #pragma parameter GLOW "    Glow strength" 0.12 0.0 1.0 0.01
 #pragma parameter GLOW_R "    Glow radius" 0.8 0.3 4.0 0.1
 #pragma parameter GK_SP6 " " 0.0 0.0 0.0 1.0
-#pragma parameter GK_RGB "[ RGB PHOSPHOR STRIPES ]" 0.0 0.0 0.0 1.0
+#pragma parameter GK_RGB "[ RGB PHOSPHOR MASK ]" 0.0 0.0 0.0 1.0
 #pragma parameter MASK_PITCH "    RGB triad pitch px (0 = auto)" 0.0 0.0 16.0 0.5
 #pragma parameter MASK_SIZE "    Triad size for auto pitch (x)" 1.0 0.5 3.0 0.05
-#pragma parameter ST_DARK "    Stripe width, dark colors" 0.45 0.1 2.0 0.05
-#pragma parameter ST_BRIGHT "    Stripe width, bright colors" 2.2 0.5 5.0 0.05
-#pragma parameter ST_EDGE "    Stripe edge softness" 0.7 0.05 1.0 0.05
-#pragma parameter MELT_START "    Highlights melt: starts at" 0.3 0.0 1.0 0.05
-#pragma parameter MELT_END "    Highlights melt: full at" 0.7 0.1 1.5 0.05
-#pragma parameter MELT_DARK "    Melt amount, dark" 0.03 0.0 1.0 0.01
-#pragma parameter MELT_BRIGHT "    Melt amount, bright" 0.6 0.0 1.0 0.05
-#pragma parameter MELT_BLOB "    Melt glow size per triad" 0.38 0.15 1.0 0.01
 #pragma parameter CONVERGE "    Convergence error (R left, B right)" 0.0 0.0 1.0 0.05
 #pragma parameter GK_SP7 " " 0.0 0.0 0.0 1.0
 #pragma parameter GK_POST "[ BLUR AFTER RGB SPLIT ]" 0.0 0.0 0.0 1.0
@@ -56,18 +48,6 @@
 #pragma parameter KNEE "    Highlight roll-off starts at" 0.8 0.5 1.0 0.01
 #pragma parameter FINAL_BLUR "    Final whole-screen soft blur" 0.0 0.0 3.0 0.05
 #pragma parameter BRIGHT "    Brightness" 1.3 0.5 3.0 0.01
-#pragma parameter GK_SP8 " " 0.0 0.0 0.0 1.0
-#pragma parameter GK_SLOT "[ MASK TYPE / SLOT MASK ]" 0.0 0.0 0.0 1.0
-#pragma parameter MASK_TYPE "    Mask type: 0 Grille / 1 Slot" 0.0 0.0 1.0 1.0
-#pragma parameter SLOT_LOCK "    Slot follows scanlines: 0 off / 1 on" 1.0 0.0 1.0 1.0
-#pragma parameter SLOT_LINES "    Slot height in scanlines (when following)" 2.0 2.0 4.0 1.0
-#pragma parameter SLOT_VADJ "    Slot vertical pitch adjust (1 = on scanlines)" 1.0 0.5 2.0 0.01
-#pragma parameter SLOT_SHAPE "    Slot straight sides (when following)" 1.0 0.0 1.0 1.0
-#pragma parameter SLOT_HEIGHT "    Slot vertical pitch, free mode (x RGB triad)" 1.5 0.75 4.0 0.05
-#pragma parameter SLOT_GAP "    Slot gap fraction" 0.22 0.0 0.6 0.01
-#pragma parameter SLOT_DEPTH "    Slot gap depth (1 = fully dark)" 0.6 0.0 1.0 0.05
-#pragma parameter SLOT_EDGE "    Slot gap edge softness" 0.35 0.05 1.0 0.05
-#pragma parameter SLOT_MELT "    Slot gap fill in highlight glow" 0.65 0.0 1.0 0.05
 #pragma parameter GK_SP9 " " 0.0 0.0 0.0 1.0
 #pragma parameter GK_AG "[ PHOSPHOR AFTERGLOW ]  (motion trail, 0 = off)" 0.0 0.0 0.0 1.0
 #pragma parameter AFTERGLOW "    Afterglow strength (0 = off)" 0.0 0.0 1.0 0.05
