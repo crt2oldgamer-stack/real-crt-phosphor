@@ -1,4 +1,4 @@
-Real CRT Phosphor v1.4.3 — CRT shader for RetroArch (slang)
+Real CRT Phosphor v1.5.0 — CRT shader for RetroArch (slang)
 by gunkun (concept, direction, testing, tuning)
 AI-generated work: most of the code was written by AI (Claude, ChatGPT). See LICENSE.txt
 
@@ -7,7 +7,8 @@ Stripes of bright colors get wider, dark ones thinner; very bright areas melt in
 total light is preserved so widening never dims or muddies the image.
 
 Install: copy the real-crt-phosphor folder into RetroArch/shaders/shaders_slang/,
-load real-crt-phosphor.slangp, or a tuned preset from presets/4K or presets/Ally.
+load real-crt-phosphor.slangp (aperture grille) or real-crt-phosphor-slot.slangp (slot mask),
+or a tuned preset from presets/4K or presets/Ally.
 Per-game tweaks: adjust parameters, then Save Game Preset.
 Preset structure: system presets (4k-sfc, ally-ps1 ...) only inherit from 4k-base / ally-base.
 To change all 4K presets edit 4k-base; to change one system edit only that file.
@@ -22,6 +23,54 @@ Bonus: GBA color fix (GBA Comfort Color) - presets/GBA/
   - Color only (1 pass, for handhelds): presets/GBA/gba-light, gba-medium, gba-strong.slangp
   - Color + CRT (15 passes): presets/GBA/gba-crt-light, gba-crt-medium, gba-crt-strong.slangp
   - Nothing extra to install: it is inside the real-crt-phosphor folder. See presets/GBA/README_EN.txt
+
+v1.5.0: a new slot mask, RF / composite looks, and a Lite version
+  1) The slot mask is rebuilt from scratch (real-crt-phosphor-slot.slangp, the *-slot presets)
+  - Made for readable text: light spreading is kept low, and the slot pattern softens the pixel edges instead.
+  - Bright colours close the slot gaps and glow as one cell; dark colours stay thin bars.
+  - The menu is split: aperture grille presets show only grille settings, slot presets only slot settings.
+    (The old "Mask type" setting is gone. A game preset you saved with Mask type 1 now shows the aperture
+     grille: load a *-slot preset again and save it.)
+  2) RF / composite look (slot presets only, inspired by bsnes' NTSC (RF) filter)
+  - One preset per connection: *-slot-rf / *-slot-composite (AV) / *-slot-svideo / *-slot-rgb
+  - RF and composite: 1-pixel stripes (waterfalls, dithered shadows) blend into see-through colour,
+    faint rainbow fringes on edges, moving grain.
+  - Pixel edges: soft dot edges, but small dark text stays bold and clear (Pixel edges: blend in TV signal gamma).
+  - The slot mask is heavier than the aperture grille (ROG Ally, FF7 at 3x: grille about 34%, slot RF about 47% GPU).
+  3) Lite version (folder real-crt-phosphor-lite, install it next to this one)
+  - Same look as the aperture grille, about 45% less shader work (ROG Ally 1x 21.9% -> 13.5%, PS1 3x 27.3% -> 18.5%).
+  - Same preset names plus -lite. No curvature, afterglow, upNx or new slot mask. See real-crt-phosphor-lite/README_EN.txt
+  4) Also included (prepared as v1.4.4, see below)
+  - Lighter 3x/4x upscales, and PSP looks the same at every internal resolution
+  - Fix: with SwanStation at 3x, a thin line of a wider screen (e.g. the FF7 status screen) could stay at the right edge
+  - New 4k-ps2-2d values; the GBA color shader now compiles with D3D11/D3D12 too
+
+Presets: aperture grille = *-base, *-sfc, *-ps1, *-ps2, *-psp, *-ps2-2d, *-upNx.
+         slot mask = *-slot (4K slot length 3.0, Ally 1.8), *-sfc-slot (big SNES text), *-ps1/ps2/psp-slot,
+         *-slot-rf / -composite / -svideo / -rgb (RF is the softest, RGB the sharpest).
+Tip: if the bsnes core option NTSC filter (RF ...) is on, it stacks with the shader's RF look: turn it off.
+
+v1.4.4: lighter 3x/4x upscales, and PSP looks the same at every internal resolution
+  1) 3x and 4x upscaled pictures are lighter on the GPU, automatically (same picture)
+  With the emulator at 3x or 4x internal resolution, the normal presets (4k-ps1, ally-ps1 ...) used to run
+  the first passes at the full upscaled size. At 3x that is the same value computed 9 times (every 3x3 block).
+  Now it is computed once.
+  - ROG Ally (1080p, 60 fps) GPU use: 3x 33% -> 28%, 4x 39% -> 30% (ally-ps1 at 3x: 34% -> 27.5%)
+  - 4K PC (RTX 3080) frame time: 3x 0.66 ms -> 0.52 ms, 4x 0.87 ms -> 0.71 ms
+  - The picture is the same as v1.4.3 (screenshot compare: max difference 1/255, not visible).
+  - 1x/2x pictures and the upNx presets never had this waste, so they are unchanged.
+  - The upNx presets are still a bit lighter and have shorter hitches on resolution changes: still recommended for 3D games.
+  - No preset changes needed: just overwrite the folder.
+  - Checked on PC (RTX 3080) with Vulkan, glcore, D3D11 and D3D12 (same picture as v1.4.3), and on the ROG Ally with its usual settings.
+  2) PSP: the same look at every internal resolution (1x-4x), the sharp look 2x had
+     Before, each resolution was handled differently: only 2x (960x544) was sharp, 1x/3x/4x looked soft.
+     - 1x (480x272) was treated as a "wide mode" like SNES 512, so it was the softest.
+     - PPSSPP outputs 4x as 1920x1080 (not 1088), which was read as 5x: 216 scanlines instead of 270.
+     - Now a picture whose width is a multiple of 480 and height the same multiple of 272 or 270 is read as PSP,
+       and the blur sizes match 2x at every resolution.
+     - Other systems are unchanged, except a 1920x1080 input (e.g. a ShaderGlass full-HD capture), which is read the
+       same way now: 270 scanlines instead of 216, a little sharper.
+     - Tip: set the PPSSPP core option Texture Filtering to Nearest instead of Auto; pixels get less smeared.
 
 v1.4.3: fixes + GBA bonus
   1) High-resolution pictures are sharp again (PS2, PS1 640x480, ShaderGlass captures).
@@ -104,9 +153,10 @@ v1.1.1: speed-up for phone and tablet GPUs, same picture.
   - Difference from v1.1: at most 2/255 per pixel (not visible).
   Existing presets and game presets keep working: just overwrite the folder.
 
-v1.1: new "Mask type" parameter — 0 Aperture Grille (default), 1 Slot Mask.
+v1.1: new "Mask type" parameter — 0 Aperture Grille (default), 1 Slot Mask. (Replaced in v1.5.0 by the separate slot chain.)
 Recommended pitch: Grille 4.5, Slot 3 (larger slot pitch makes the slot gaps look harsh).
-presets/*/*-ps2-2d: pitch 1.5 acts as a fine colour blend that smooths 2D sprite edges.
+presets/4K/4k-ps2-2d: values tuned by gunkun for PS2 2D games (soft sprite edges, normal pitch 4.5).
+presets/Ally/ally-ps2-2d: pitch 1.5 acts as a fine colour blend that smooths 2D sprite edges.
 
 Terms: free for non-commercial use, modification and redistribution with credit; commercial use needs permission.
 No warranty. Files from unofficial sources may be altered - see LICENSE.txt.

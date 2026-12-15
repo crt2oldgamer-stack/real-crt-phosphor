@@ -1,4 +1,4 @@
-# Real CRT Phosphor v1.5 draft: SLOT MASK chain (passes 10 and 11 differ from real-crt-phosphor.slangp) - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+# Real CRT Phosphor v1.5.0 - SLOT MASK chain (passes 1, 10 and 11 differ from real-crt-phosphor.slangp) - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 shaders = 14
 
 shader0 = shaders/box.slang
@@ -8,7 +8,7 @@ wrap_mode0 = clamp_to_edge
 scale_type0 = source
 scale0 = 1.0
 
-shader1 = shaders/dither.slang
+shader1 = shaders/dither_slot.slang
 alias1 = "Dithered"
 filter_linear1 = false
 wrap_mode1 = clamp_to_edge
@@ -108,6 +108,6 @@ mipmap_input12 = false
 mipmap_input13 = false
 
 
-# v1.5 draft, tuned at 4K: 8-row slots (1.8 triads), gap kept at about 0.7 px
+# Tuned at 4K: 8-row slots (1.8 triads), gap kept at about 0.7 px
 SX_LEN = "1.800000"
 SX_GAP = "0.090000"

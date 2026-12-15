@@ -1,17 +1,30 @@
-// Real CRT Phosphor v1.4.3 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.5.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 // ---- shared helpers (included by every pass) ----
 // Input height relative to a 240-line TV picture: 1 = 240p/224p, 2 = 480 (hi-res/interlaced OR 2x upscale), 4 = 960 ...
 // v1.4.3: PSP pictures are 272 lines, so a 4x PSP upscale is 1088 lines (1088 / 240 = 4.53 -> 5, wrong). A height that is
 // an exact multiple of 272 is now read as that many PSP lines (1088 -> 4, 1360 -> 5, 1632 -> 6); 272 / 544 / 816 unchanged.
-float gk_L(float srcH)   { return (srcH > 271.5 && abs(srcH / 272.0 - floor(srcH / 272.0 + 0.5)) < 0.002) ? floor(srcH / 272.0 + 0.5) : max(1.0, floor(srcH / 240.0 + 0.5)); }
+// v1.4.4 PSP: the PPSSPP core gives 480x272 at 1x but 960x540 / 1440x810 / 1920x1080 at 2x-4x (some builds 544/816/1088).
+// 1920x1080 was read as 5x (1080 / 240 = 4.5): 216 scanlines and a soft picture. A width that is an exact multiple of 480
+// with a height of 272 or 270 times the same number is now read as a PSP picture of that many times (n).
+float gk_psp(vec2 s) { float n = floor(s.x / 480.0 + 0.5); if (n < 0.5 || abs(s.x - 480.0 * n) > 0.5) return 0.0; return (abs(s.y - 272.0 * n) < 0.5 || abs(s.y - 270.0 * n) < 0.5) ? n : 0.0; }
+float gk_L(vec2 s)   { float srcH = s.y; if (gk_psp(s) > 0.5) return gk_psp(s); return (srcH > 271.5 && abs(srcH / 272.0 - floor(srcH / 272.0 + 0.5)) < 0.002) ? floor(srcH / 272.0 + 0.5) : max(1.0, floor(srcH / 240.0 + 0.5)); }
 // Supersample factor: average 3D upscales down, but never below a 480-class picture, so real hi-res
 // screens (PS1 640x480 menus/text, SNES 512 modes) keep their detail.
-float gk_box(float srcH) { if (global.CONTENT_SCALE > 0.5) return floor(global.CONTENT_SCALE + 0.5); float L = gk_L(srcH); return (mod(L, 2.0) < 0.5) ? L * 0.5 : L; }
+float gk_box(vec2 s) { if (global.CONTENT_SCALE > 0.5) return floor(global.CONTENT_SCALE + 0.5); float L = gk_L(s); return (mod(L, 2.0) < 0.5) ? L * 0.5 : L; }
 // v1.4 upscale presets (-up2x/3x/4x) shrink the picture in the first pass already. PRESCALE tells the
 // passes that read the ORIGINAL size how much smaller the picture they work on really is.
 float gk_pre()           { return global.PRESCALE > 0.5 ? floor(global.PRESCALE + 0.5) : 1.0; }
+// v1.4.4 compact layout (auto mode only, i.e. no -upNx preset). Before, an N-times upscale was processed at its full size
+// in passes 0-9 although every N x N block held the same value (N x N times the work). Now pass 0 packs the averaged
+// picture into the top-left 1/N corner of each native-size buffer, the later native passes only work inside that corner
+// (the rest is skipped: whole GPU tiles exit at once) and step 1 texel instead of N. Same values, about 1/N^2 of the work.
+float gk_cmp(vec2 s)  { return global.PRESCALE > 0.5 ? 1.0 : gk_box(s); }          // corner factor (1 = off)
+vec2  gk_cs(vec4 S, float cN) { return floor(S.xy / cN); }                                // corner size in texels
+bool  gk_skip(vec2 uv, vec4 S, float cN) { if (cN < 1.5) return false; vec2 p = floor(uv * S.xy); return p.x >= gk_cs(S, cN).x || p.y >= gk_cs(S, cN).y; }
+// clamp a read to the corner (what clamp_to_edge did at the full-size edge before)
+vec2  gk_cc(vec2 uv, vec4 S, float cN) { if (cN < 1.5) return uv; return clamp(uv, 0.5 * S.zw, (gk_cs(S, cN) - 0.5) * S.zw); }
 // Content rows drawn inside one scanline: 1 for 240-class, 2 for 480-class pictures
-float gk_rows(float srcH){ if (global.RASTER_LINES > 0.5) return max(1.0, (srcH / gk_box(srcH)) / global.RASTER_LINES); return gk_L(srcH) / gk_box(srcH); }
+float gk_rows(vec2 s){ if (global.RASTER_LINES > 0.5) return max(1.0, (s.y / gk_box(s)) / global.RASTER_LINES); return gk_L(s) / gk_box(s); }
 // Blur widths are in content pixels, scaled a little for wider screens (Mega Drive 320 = 1.25), capped so hi-res text stays sharp
 float gk_k(float nW)     { return clamp(nW / 256.0, 0.5, 1.25); }
 // v1.4.1/v1.4.2: "wide mode" = a 240-line picture 321-599 px wide, i.e. SNES 512 (Seiken Densetsu 3 opens a
@@ -22,10 +35,16 @@ float gk_k(float nW)     { return clamp(nW / 256.0, 0.5, 1.25); }
 // are NOT wide mode again: they use the v1.4 filter, capped so hi-res text stays sharp. Up to 320: unchanged.
 // v1.4.3: "240-line class" now means at most 288 lines (NTSC 224/239/240, PAL 256/288). Before it was "under 360", so a
 // small ShaderGlass window capture (e.g. 800x600 at input scale 2 = 400x300) was softened like an SNES 512 picture.
-bool  gk_wide(float nW, float srcH) { return nW > 320.5 && nW < 600.0 && srcH < 288.5; }
-float gk_ks(float nW, float srcH)   { return gk_wide(nW, srcH) ? nW / 256.0 : gk_k(nW); }
+// v1.4.4: a PSP picture (480 wide) is a real 480-px picture, not a stretched 256 one: never wide mode.
+bool  gk_wide(float nW, vec2 s) { return nW > 320.5 && nW < 600.0 && s.y < 288.5 && gk_psp(s) < 0.5; }
+// v1.4.4 PSP: every internal resolution gets the look of 2x (960x540), the sharpest one before: blur widths are kept the
+// same size on screen as 2x had them (1.25 at 960 px = 0.625 at 480 px). Before, 1x was softened as "wide mode",
+// 3x averaged to 480 px got the 480 filter, and 2x/4x the 960 filter, so each resolution looked different.
+bool  gk_isp(vec2 s)  { return gk_psp(s) > 0.5; }
+float gk_pspk(float nW) { return nW / 768.0; }
+float gk_ks(float nW, vec2 s)   { if (gk_isp(s)) return gk_pspk(nW); return gk_wide(nW, s) ? nW / 256.0 : gk_k(nW); }
 // glow is light spreading in the glass and phosphor: in wide mode it keeps its size on screen
-float gk_kg(float nW, float srcH)   { return gk_wide(nW, srcH) ? max(nW / 256.0, 0.5) : gk_k(nW); }
+float gk_kg(float nW, vec2 s)   { if (gk_isp(s)) return gk_pspk(nW); return gk_wide(nW, s) ? max(nW / 256.0, 0.5) : gk_k(nW); }
 vec3 gk_toYIQ(vec3 c) {
     return vec3(dot(c, vec3(0.299, 0.587, 0.114)),
                 dot(c, vec3(0.596, -0.274, -0.322)),

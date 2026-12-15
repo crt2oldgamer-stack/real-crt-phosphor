@@ -1,0 +1,28 @@
+#reference "../../real-crt-phosphor-slot.slangp"
+# 4K SLOT MASK default (3840x2160). Tested by gunkun on MAME, NES, SFC, Saturn, PS1 and PS2.
+# Signal: light spreading kept low on purpose. Slots already split the picture in both directions,
+# so extra signal blur smears text; low blur keeps text far easier to read.
+LUMA_BLUR = "0.100000"
+LUMA_TAIL = "0.200000"
+PEAKING = "0.000000"
+CHROMA_BLUR = "0.700000"
+CHROMA_TAIL = "0.450000"
+SATURATION = "1.250000"
+LV_BLACK = "0.040000"
+LV_WHITE = "0.930000"
+S_LOW = "0.250000"
+# Scanlines: dark colours a little wider, so dark areas show soft lines only.
+BEAM_DARK = "0.240000"
+# Slot mask: triad 3 px, long slots (10 rows at 4K).
+MASK_PITCH = "3.000000"
+SX_LEN = "3.000001"
+SX_GAP = "0.380000"
+SX_GROW = "0.700000"
+SX_WDARK = "1.350000"
+SX_CLUMP = "0.550000"
+SX_CVERT = "2.000000"
+SX_FILL = "0.500000"
+SX_FSTART = "0.300000"
+# Glow is added after the mask (per slot), not in the signal, so text edges stay sharp.
+SX_HALO = "0.240000"
+SX_HALO_R = "0.750000"

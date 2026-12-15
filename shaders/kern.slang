@@ -1,5 +1,5 @@
 #version 450
-// Real CRT Phosphor v1.4.3 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.5.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 // Pass 3: lookup row of the horizontal filter weights (only the first row / first 128 texels are used).
 // The weights are the same for every pixel, so they are computed once here instead of per pixel in the signal pass.
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; } params;
@@ -18,11 +18,11 @@ layout(set = 0, binding = 2) uniform sampler2D Source;
 void main()
 {
     vec2 tx = floor(vTexCoord * params.OutputSize.xy);
-    if (tx.y > 0.5 || tx.x > 127.5) { FragColor = vec4(0.0); return; }   // only row 0, texels 0..127 are needed
-    float N  = gk_box(params.SourceSize.y);
+    if (tx.y > 0.5 || tx.x > 127.5) { discard; }   // only row 0, texels 0..127 are needed (v1.4.4: nothing written elsewhere)
+    float N  = gk_box(params.SourceSize.xy);
     float nW = params.SourceSize.x / N;
     float t  = tx.x - 32.0;                                  // tap offset -32 .. +95
-    if (gk_wide(nW, params.SourceSize.y)) {
+    if (gk_wide(nW, params.SourceSize.xy)) {
         // v1.4.1: wide modes use the 256 filter, stretched by nW/256 with linear interpolation between its taps
         float u  = t * 256.0 / nW;
         float u0 = floor(u), f = u - u0;
@@ -37,7 +37,7 @@ void main()
         FragColor = vec4(mix(a, b, f) * (1.0 - 0.3 * 4.0 * f * (1.0 - f)), 1.0);
         return;
     }
-    float k  = gk_k(nW);
+    float k  = gk_ks(nW, params.SourceSize.xy);         // v1.4.4: PSP-aware (same as gk_k otherwise)
     float sY  = global.LUMA_BLUR * k;
     float tY  = global.LUMA_TAIL * k;
     float sY2 = sqrt(sY * sY + 1.44 * k * k);

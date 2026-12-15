@@ -1,4 +1,12 @@
-#reference "4k-ps2.slangp"
-# 4K PS2 for 2D games: pitch 1.5 is below what a screen pixel can show as R,G,B stripes,
-# so it acts as a fine colour blend that smooths sprite edges (an upscaling-like look). Use as a Game Preset base.
-MASK_PITCH = "1.500000"
+#reference "../../real-crt-phosphor.slangp"
+# 4K PS2 for 2D games: values tuned by gunkun (gg4-phos), soft sprite edges with the normal triad pitch.
+# Complete on its own (does not build on 4k-base / 4k-ps2). Use as a Game Preset base.
+SOFT_ALL = "0.250000"
+LUMA_BLUR = "0.400000"
+LUMA_TAIL = "0.650000"
+PEAKING = "0.100000"
+CHROMA_BLUR = "0.650000"
+VERT_BLUR = "0.350000"
+MASK_PITCH = "4.500000"
+FINAL_BLUR = "0.400000"
+BRIGHT = "1.000000"

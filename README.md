@@ -4,7 +4,24 @@ I grew up playing games on a CRT, and I wanted to recreate a particular part of 
 
 This is my attempt to capture that look, rather than an exact simulation of a particular CRT model. I’m enjoying the result and wanted to share it with other players.
 
-> **Latest: v1.4.3** — high-res pictures are sharp again (PS2, ShaderGlass), PSP 4x fix, and a new **GBA color bonus** (see [Bonus: GBA Color Fix](#bonus-gba-color-fix)). [Release notes](https://github.com/crt2oldgamer-stack/real-crt-phosphor/releases)
+> **Latest: v1.5.0** — a new **slot mask** with optional **RF / composite** looks, and a **Lite version** included in the same download. [Release notes](https://github.com/crt2oldgamer-stack/real-crt-phosphor/releases)
+
+## What's Inside (v1.5.0)
+
+One download, two folders. Pick the look you like:
+
+| | What it is | Load |
+|---|---|---|
+| **Aperture grille** | Continuous vertical RGB stripes, like a Trinitron-style tube. Bright colours get wider stripes, dark ones stay thin, highlights melt into glow. | `real-crt-phosphor.slangp`, or presets like `4k-sfc`, `ally-ps1` |
+| **Slot mask** (new in v1.5) | RGB groups cut into short, staggered cells, like most home CRT TVs. Made for readable text: low light spreading, the slot pattern softens pixel edges. | `real-crt-phosphor-slot.slangp`, or presets ending in `-slot` |
+| **RF / composite looks** (new in v1.5, slot mask) | 1-pixel stripes (waterfalls, dithered shadows) blend like on a TV, with faint rainbow fringes; small dark text stays bold. Inspired by bsnes' NTSC filter, works with every core. | `*-slot-rf`, `*-slot-composite`, `*-slot-svideo`, `*-slot-rgb` |
+| **Lite version** (new in v1.5) | The aperture grille look with about 45% less GPU work, for handhelds and weaker GPUs. | folder `real-crt-phosphor-lite`, presets ending in `-lite` |
+| **GBA color fix** (bonus) | Tones down the neon colours of GBA games. | `presets/GBA/` |
+
+Presets come in two sizes: `presets/4K/` for 4K monitors and `presets/Ally/` for 1080p handhelds like the ROG Ally.
+
+<img src="docs/images/v150_02_sonic3.png" alt="Sonic 3: no shader / aperture grille / slot mask (RF)" />
+*Sonic the Hedgehog 3 — the same frame with no shader / aperture grille / slot mask (RF). Bottom row: 1:1 crop of the 4K screen. More in [Slot Mask and RF Look](#slot-mask-and-rf-look-v150).*
 
 ### Reference & Target Look
 
@@ -32,6 +49,8 @@ The shader constructs its phosphor pattern procedurally. The picture is formed f
 * **Independent Channel Widths:** Each channel controls its own stripe width. Brighter channel values produce wider emission stripes; darker ones stay thin. In an orange area, for example, the red stripe can be wide while the blue stripe stays very narrow.
 * **Highlight Blending:** Highlights gradually blend into a softer glow. As brightness increases, the separate stripes merge more, while retaining some of the rhythm of the RGB groups.
 * **Normalized Emission:** Emission is normalized as the stripe width changes. The aim is to control the light distribution as well as the visible stripe shape. The final appearance still depends on gamma, settings, and the display.
+
+The slot mask (v1.5) uses the same idea, with each stripe cut into short cells; the Lite version keeps the aperture grille look with fewer passes.
 
 The illustration below shows the idea, using a dark-to-bright ramp and an orange example:
 
@@ -63,16 +82,46 @@ A closer view of the phosphor pattern:
 
 ---
 
-## Aperture Grille and Slot Mask
+## Slot Mask and RF Look (v1.5.0)
 
-Both mask types are included. **Aperture grille** uses continuous vertical RGB stripes; **slot mask** breaks the pattern into staggered cells. You can switch between them using the `Mask type` parameter.
+Both mask types are included, as two separate shader chains with their own menus:
 
-While developing the slot mask, I ran into interference between the slot spacing and scanlines, as well as pinched-looking cell sides. The current version includes scanline-aligned slots and a straight-sided option to address those visual issues.
+* **Aperture grille** (continuous vertical RGB stripes): `real-crt-phosphor.slangp` and the system presets (`4k-sfc`, `ally-ps1` ...).
+* **Slot mask** (RGB groups cut into short, staggered cells, like most home CRT TVs): `real-crt-phosphor-slot.slangp` and the `*-slot` presets.
 
-For my presets, I settled on a pitch of `4.5` for the grille and `3.0` for the slot mask. Those are starting points, and you can adjust them to suit your display and preferences.
+The slot mask was rebuilt from scratch in v1.5.0. I wanted it to be **comfortable to play with and easy to read**: light spreading is kept low, and the slot pattern itself softens the pixel edges. Bright colours close the gaps between slots and glow as one cell; dark colours stay thin bars.
 
-<img width="1300" height="590" alt="10_grille_vs_slot" src="https://github.com/user-attachments/assets/6cd6b1ea-e02e-40dd-917c-fe56b5e86cb6" />
-*Pattern illustration: aperture grille (pitch 4.5) / slot mask (pitch 3.0). Different pitches are used in this example.*
+It also has an optional **RF / composite look**, inspired by the NTSC (RF) filter of the bsnes core, but working with every core:
+
+* 1-pixel stripes (waterfalls, dithered shadows) blend into see-through colour.
+* Faint rainbow fringes on edges, and moving grain for RF.
+* Soft dot edges, while small dark text stays bold and clear.
+
+One preset per connection type: `*-slot-rf`, `*-slot-composite` (AV), `*-slot-svideo`, `*-slot-rgb` (RF is the softest, RGB the sharpest).
+
+Each comparison below shows the **same frame**: no shader / aperture grille / slot mask (RF), with a 1:1 crop of the 4K screen underneath. RetroArch (Vulkan) GPU screenshots at 3840x2160. **Open them at full size.**
+
+![Final Fantasy VI](docs/images/v150_01_ff6.png)
+![Mortal Kombat II](docs/images/v150_03_mk2.png)
+![Metal Slug](docs/images/v150_04_mslug.png)
+![Samurai Shodown](docs/images/v150_05_samsho.png)
+![Super Mario Bros.](docs/images/v150_06_smb.png)
+![Metal Gear Solid](docs/images/v150_07_mgs.png)
+![Castlevania: Symphony of the Night (Japan)](docs/images/v150_08_sotnjp.png)
+
+The slot mask is heavier than the aperture grille. On the ROG Ally (FF7 at 3x internal resolution, 1080p): aperture grille about 34% GPU use, slot mask with RF about 47%.
+
+> **Note for old game presets:** the old `Mask type` setting is gone. A game preset saved with `Mask type = 1` now shows the aperture grille. Load a `*-slot` preset again and save it.
+
+---
+
+## Lite Version (v1.5.0)
+
+`real-crt-phosphor-lite` is a lighter version of the aperture grille for handhelds and weaker GPUs. It is a separate folder in the same ZIP; install it next to `real-crt-phosphor`.
+
+* About **45% less shader work** with the same look. ROG Ally (1080p) GPU use: 1x picture 21.9% -> 13.5%, PS1 at 3x 27.3% -> 18.5%.
+* Same preset names plus `-lite` (`ally-ps1-lite`, `4k-sfc-lite`, `gba-crt-medium-lite` ...).
+* Not included: screen curvature, afterglow, `-upNx` presets, and the new v1.5 slot mask (its `-slot-lite` presets use the older, simpler slot mask).
 
 ---
 
@@ -115,7 +164,8 @@ I’ve tested the shader on a **32-inch 4K monitor** and an **ASUS ROG Ally at 1
 * `presets/4K/`: Presets for 4K displays.
 * `presets/Ally/`: Presets tuned for a 1080p handheld.
 * **System presets without `-slot`:** Aperture grille.
-* **Presets with `-slot`:** Slot mask.
+* **Presets with `-slot`:** Slot mask (`*-slot-rf`, `-composite`, `-svideo`, `-rgb` for each connection type).
+* `real-crt-phosphor-lite/`: Lite version, same preset names plus `-lite`.
 * **`-ps2-2d`:** A separate starting point for PS2 2D games.
 * `presets/GBA/`: Bonus GBA color presets (see below).
 
@@ -145,9 +195,9 @@ Many GBA games use very strong, neon-like colors: the screens of the time were d
 ## Download and Installation
 
 1. [**Download the shader ZIP from GitHub Releases**](https://github.com/crt2oldgamer-stack/real-crt-phosphor/releases)
-2. Extract the `real-crt-phosphor` folder into `RetroArch/shaders/shaders_slang/`.
+2. Extract the `real-crt-phosphor` folder (and `real-crt-phosphor-lite` if you want the Lite version) into `RetroArch/shaders/shaders_slang/`.
 3. Launch a game, then go to **Quick Menu → Shaders → Load**.
-4. Choose a preset from `presets/4K/` or `presets/Ally/`.
+4. Choose a preset from `presets/4K/` or `presets/Ally/` (for example `4k-slot-rf` or `ally-ps1`).
 5. Save it as a **Core Preset**, or save your game-specific adjustments as a **Game Preset**.
 
 ---

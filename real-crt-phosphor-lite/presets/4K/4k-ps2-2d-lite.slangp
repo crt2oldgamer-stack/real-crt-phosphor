@@ -1,0 +1,13 @@
+#reference "../../real-crt-phosphor-lite.slangp"
+# Lite: same values as presets/4K/4k-ps2-2d.slangp of the full version.
+# 4K PS2 for 2D games: values tuned by gunkun (gg4-phos), soft sprite edges with the normal triad pitch.
+# Complete on its own (does not build on 4k-base / 4k-ps2). Use as a Game Preset base.
+SOFT_ALL = "0.250000"
+LUMA_BLUR = "0.400000"
+LUMA_TAIL = "0.650000"
+PEAKING = "0.100000"
+CHROMA_BLUR = "0.650000"
+VERT_BLUR = "0.350000"
+MASK_PITCH = "4.500000"
+FINAL_BLUR = "0.400000"
+BRIGHT = "1.000000"

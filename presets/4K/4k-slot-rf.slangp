@@ -1,0 +1,14 @@
+#reference "4k-slot.slangp"
+# slot mask + RF (antenna / RF switch box): the softest, noisiest look.
+# Values tuned by gunkun in RetroArch (2026-12-14).
+# Turn the core's own NTSC / RF / blur filter OFF, or the picture is filtered twice.
+LUMA_BLUR = "0.150000"
+LUMA_TAIL = "0.300000"
+SX_RF = "1.000000"
+SX_RF_RAIN = "0.450000"
+SX_RF_SOFT = "0.450000"
+SX_RF_NOISE = "0.300000"
+SX_RF_CRAWL = "1.000000"
+SX_HSHARP = "1.000000"
+SX_HGAM = "1.000000"
+DITHER = "0.000000"
