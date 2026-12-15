@@ -16,6 +16,19 @@ Note: renaming a preset file in Explorer breaks the presets that #reference it. 
 preset, Load the base file first, adjust, then save it from RetroArch.
 Tip: view screenshots at 100% — downscaling destroys the stripe pattern.
 
+FAQ
+  Q. Are you basing this on a real CRT?
+     No, I don't own a CRT. Accurate simulations of specific sets already exist (CRT-Royale and others do it very well).
+     Real CRT Phosphor was written from scratch (it doesn't reuse an existing shader) and is tuned for playing games,
+     based on my memories of CRTs back in the day. I used close-up photos and videos of real tubes as references, but when
+     accuracy and readability clash I choose what looks good and stays readable in-game
+     (e.g. the slot mask was tuned so Front Mission's small menu text stays clear).
+     The code was written with AI (Claude); I handled the direction, testing and tuning.
+  Q. What TVL is this, roughly?
+     There is no fixed TVL setting; the phosphor pitch follows your output resolution.
+     4K presets: about 640 RGB triads across a 4:3 picture (pitch 4.5 px). Ally / 1080p presets: about 480 (pitch 3 px).
+     Roughly the 500-600 TVL class. A bigger RGB triad pitch (MASK_PITCH) gives a coarser, lower-TVL look.
+
 Bonus: GBA color fix (GBA Comfort Color) - presets/GBA/
   Many GBA games use very strong, neon-like colors. On a modern screen space looks bright blue and
   greens look neon, which is hard on the eyes. The GBA bonus presets tone them down for comfortable play.

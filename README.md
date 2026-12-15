@@ -216,6 +216,16 @@ After making the RetroArch version, I also tried importing it into **ShaderGlass
 
 ---
 
+## FAQ
+
+**Are you basing this on a real CRT?**
+No. I don't own a CRT. This isn't meant to be an accurate simulation of a specific set. If that's what you're after, CRT-Royale and similar shaders already do it very well. Real CRT Phosphor was written from scratch (it doesn't reuse an existing shader) and is tuned for playing games. It's based on my memories of playing on CRTs back in the day. I used close-up photos and videos of real tubes as references, but when accuracy and readability clash, I choose what looks good and stays readable in-game. For example, the slot mask was tuned so small menu text (Front Mission) stays clear. The code was written with AI (Claude); I handled the direction, testing and tuning.
+
+**What TVL is this, roughly?**
+There is no fixed TVL setting. The phosphor pitch follows your output resolution. The 4K presets put about 640 RGB triads across a 4:3 picture (pitch 4.5 px). The Ally / 1080p presets put about 480 (pitch 3 px). That is roughly the 500–600 TVL class. You can make it coarser or finer with **RGB triad pitch** (`MASK_PITCH`): a bigger number gives a coarser, lower-TVL look.
+
+---
+
 ## Development Disclosure and Terms
 
 * **Credits & AI Disclosure:** Most of the shader code was written with the assistance of Claude and ChatGPT. I handled the visual direction, CRT reference comparisons, testing, and parameter tuning. AI also helped me prepare this English documentation and translate the explanatory image labels; the game screenshots and shader patterns themselves were preserved.
