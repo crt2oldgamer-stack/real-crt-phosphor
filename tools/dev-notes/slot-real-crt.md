@@ -33,6 +33,24 @@ Waiting for the author's decision. Slot chain only; the aperture grille must not
 | BEAM_DARK / BEAM_BRIGHT | 0.24 / 0.32 | 0.30 / 0.36 | 0.30 / 0.36 |
 | BRIGHT | 1.3 | 1.6 | 1.55 |
 
+### Revision 2 (preferred so far)
+The author found that the light-clump version did not light the slot over the bar's full
+length: the middle looked empty, so the dot pitch looked wider. On a real CRT the
+vertical columns are visible but horizontal lines almost are not.
+Fix: each slot glows evenly over its whole length, and the gap is only a hairline.
+
+| param | value |
+|-------|-------|
+| SX_EVEN | 1 (slot glows evenly end to end) |
+| SX_GAP | 0.04 (hairline) |
+| SX_END | 0.5 (slot ends less tapered than 0.8, so the slot looks full length) |
+| SX_CLUMP | 0.35 |
+| BRIGHT | 1.35 (average brightness close to v1.5) |
+| others | as in the "real CRT + light clump" column above |
+
+Tried and rejected: SX_GAP 0.08 with SX_END 0.3 (sharp ends turn the gaps into visible
+dark rows), and SX_HALO 0.45 (washes the picture out).
+
 BRIGHT was raised so the average picture brightness matches v1.5.
 With no clump, whites peak lower and look a little grey; the light clump keeps whites white.
 Much wider beams (0.45+), or VERT_BLUR, smeared text vertically, so they were rejected.
