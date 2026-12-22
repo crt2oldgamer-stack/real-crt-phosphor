@@ -22,6 +22,7 @@ One download, two folders. Pick the look you like:
 Presets come in three sizes: `presets/4K/` for 4K monitors, `presets/QHD/` (new in v1.6) for 2560x1440 monitors, and `presets/Ally/` for 1080p handhelds like the ROG Ally.
 
 <img src="docs/images/v160_01_sonic2.png" alt="Sonic 2: no shader / aperture grille / slot mask" />
+
 *Sonic the Hedgehog 2 — the same frame with no shader / aperture grille / v1.6.0 slot mask (composite). The waterfall turns see-through, and Tails is whole again. Bottom row: 4K screen pixels, enlarged 2x. More in [Slot Mask and Connection Looks](#slot-mask-and-connection-looks-v160).*
 
 ### Reference & Target Look
@@ -29,16 +30,19 @@ Presets come in three sizes: `presets/4K/` for 4K monitors, `presets/QHD/` (new 
 This is the kind of picture I was aiming for:
 
 <img width="1280" height="720" alt="01_reference_crt_vs_lcd" src="https://github.com/user-attachments/assets/b4d97c7a-2817-408e-baa3-eb8d3e2913fa" />
+
 *The goal: a close-up photo of a real CRT (left) next to the same art on an LCD (right). Reference image, not my capture — a widely shared image whose original source I couldn’t find. If you know where it came from, please tell me so I can credit it.*
 
 And this is the same scene through **Real CRT Phosphor**:
 
 <img width="1096" height="476" alt="02_sotn_shader_vs_original" src="https://github.com/user-attachments/assets/7d99757f-0380-42e8-83c0-2d5f652a9d69" />
+
 *Castlevania: Symphony of the Night (PS1) — Real CRT Phosphor on the left, original on the right, laid out like the reference above. 4K capture, shown at 1:1 pixels.*
 
 Another example, *Final Fantasy VI*:
 
 <img width="1616" height="900" alt="03_ff6_comparison" src="https://github.com/user-attachments/assets/85de9709-1933-4b80-86d7-54eac0cb77f9" />
+
 *Final Fantasy VI (SNES) — original on the left, Real CRT Phosphor on the right (4K capture, shown at 1:1 pixels).*
 
 ---
@@ -56,6 +60,7 @@ The slot mask (v1.5) uses the same idea, with each stripe cut into short cells; 
 The illustration below shows the idea, using a dark-to-bright ramp and an orange example:
 
 <img width="760" height="560" alt="04_lcd_vs_phosphor" src="https://github.com/user-attachments/assets/6b85cabf-3515-4e63-b0bd-eb0121960c33" />
+
 *Illustration of fixed-width RGB stripes versus the shader’s brightness-dependent emission widths. This illustrates the design idea, not a comparison against every other CRT shader.*
 
 ---
@@ -65,20 +70,25 @@ The illustration below shows the idea, using a dark-to-bright ramp and an orange
 Here are examples from *Final Fantasy VI*, *Metal Gear Solid*, *Vagrant Story*, and *Persona 2: Innocent Sin*. The original image is on the left and the shader result is on the right. These show how the RGB structure changes the appearance of faces, edges, and text.
 
 <img width="1616" height="590" alt="05_zoom_ff6" src="https://github.com/user-attachments/assets/a4140285-b833-4bae-9026-0b870b291509" />
+
 *Final Fantasy VI (SNES) — original / Real CRT Phosphor. Detail from 4K output, shown at 2x.*
 
 <img width="1616" height="590" alt="06_zoom_mgs_codec" src="https://github.com/user-attachments/assets/53178812-4da5-423d-9405-d08651fdfcc4" />
+
 *Metal Gear Solid (PS1) — original / Real CRT Phosphor. Codec portrait, detail from 4K output, shown at 2x.*
 
 <img width="1616" height="590" alt="07_zoom_vagrant_story" src="https://github.com/user-attachments/assets/51f6f558-2bac-4c7d-a87b-3fa8b3de138e" />
+
 *Vagrant Story (PS1) — original / Real CRT Phosphor. Text detail from 4K output, shown at 2x.*
 
 <img width="1616" height="590" alt="08_zoom_persona2" src="https://github.com/user-attachments/assets/aba58795-90ca-45b9-8ab8-47f1531e1f81" />
+
 *Persona 2: Innocent Sin (PS1) — original / Real CRT Phosphor. Detail from 4K output, shown at 2x.*
 
 A closer view of the phosphor pattern:
 
 <img width="800" height="540" alt="09_phosphor_closeup" src="https://github.com/user-attachments/assets/52bf78be-cb73-4f39-b63b-c8566cb9f4cf" />
+
 *4x close-up: brighter regions have wider emission stripes; darker regions have thinner stripes.*
 
 ---
@@ -207,9 +217,11 @@ Many GBA games use very strong, neon-like colors: the screens of the time were d
 * Nothing extra to install. Turn off mGBA's own color correction.
 
 <img src="docs/images/v143_04_gba_bonus_advance_wars.png" alt="Advance Wars: original / light / medium / strong" />
+
 *Advance Wars (GBA, color only): original / light / medium / strong.*
 
 <img src="docs/images/v143_05_gba_bonus_srwa_jp.png" alt="Super Robot Taisen A: original / light / medium / strong" />
+
 *Super Robot Taisen A (GBA, Japanese, color only): original / light / medium / strong. The map grid stays visible.*
 
 ---
