@@ -21,8 +21,8 @@ One download, two folders. Pick the look you like:
 
 Presets come in three sizes: `presets/4K/` for 4K monitors, `presets/QHD/` (new in v1.6) for 2560x1440 monitors, and `presets/Ally/` for 1080p handhelds like the ROG Ally.
 
-<img src="docs/images/v160_02_sonic3.png" alt="Sonic 3: no shader / aperture grille / slot mask" />
-*Sonic the Hedgehog 3 — the same frame with no shader / aperture grille / v1.6.0 slot mask (composite). Bottom row: 1:1 crop of the 4K screen. More in [Slot Mask and Connection Looks](#slot-mask-and-connection-looks-v160).*
+<img src="docs/images/v160_01_sonic2.png" alt="Sonic 2: no shader / aperture grille / slot mask" />
+*Sonic the Hedgehog 2 — the same frame with no shader / aperture grille / v1.6.0 slot mask (composite). The waterfall turns see-through, and Tails is whole again. Bottom row: 4K screen pixels, enlarged 2x. More in [Slot Mask and Connection Looks](#slot-mask-and-connection-looks-v160).*
 
 ### Reference & Target Look
 
@@ -103,23 +103,30 @@ The look also depends on how the console was connected to the TV, so the slot pr
 * Faint rainbow fringes on edges, and moving grain for RF.
 * Soft dot edges, while small dark text stays bold and clear.
 
-One preset per connection type: `*-slot-rgb` (sharpest), `*-slot-svideo`, `*-slot-composite` (AV, the default `*-slot`), `*-slot-rf` (softest). 4K presets use 5-pixel triads and 8-pixel slots, QHD presets 4 and 6. Ally / 1080p presets use 4.5 and 6, and they skip the side / up-down blur and keep `Internal res` at 0 so they stay as light as the v1.5.0 slot mask on handhelds.
+One preset per connection type: `*-slot-rgb` (sharpest), `*-slot-svideo`, `*-slot-composite` (AV, the default `*-slot`), `*-slot-rf` (softest):
 
-Each comparison below shows the **same frame**: no shader / aperture grille / v1.6.0 slot mask (`4k-slot`, composite), with a 1:1 crop of the 4K screen underneath. Rendered with the v1.6.0 web preview (the same shader code as RetroArch) from RetroArch captures without a shader, 4K output. **Open them at full size.**
+![Street Fighter II: no shader / RGB / S-Video / composite / RF](docs/images/v160_13_cables.png)
 
-![Final Fantasy VI](docs/images/v160_01_ff6.png)
-![Mortal Kombat II](docs/images/v160_03_mk2.png)
-![Metal Slug](docs/images/v160_04_mslug.png)
-![Samurai Shodown](docs/images/v160_05_samsho.png)
-![Super Mario Bros.](docs/images/v160_06_smb.png)
-![Metal Gear Solid](docs/images/v160_07_mgs.png)
-![Castlevania: Symphony of the Night (Japan)](docs/images/v160_08_sotnjp.png)
+4K presets use 5-pixel triads and 8-pixel slots, QHD presets 4 and 6. Ally / 1080p presets use 4.5 and 6, and they skip the side / up-down blur and keep `Internal res` at 0 so they stay as light as the v1.5.0 slot mask on handhelds.
+
+Each comparison below shows the **same frame**: no shader / aperture grille / v1.6.0 slot mask (`4k-slot`, composite), with a close-up underneath (4K screen pixels, enlarged 2x so the mask stays visible in a small preview). Rendered with the v1.6.0 web preview (the same shader code as RetroArch) from RetroArch captures without a shader, 4K output. Composite and RF colours move every frame, so the slot mask pictures blend a few frames, the way your eye does. **Click a picture for full size.**
+
+![Street Fighter II](docs/images/v160_02_sf2.png)
+![Teenage Mutant Ninja Turtles](docs/images/v160_03_tmnt.png)
+![Mortal Kombat II](docs/images/v160_04_mk2.png)
+![NBA Jam Tournament Edition](docs/images/v160_05_nbajam.png)
+![Super Mario World](docs/images/v160_06_smw.png)
+![Donkey Kong Country](docs/images/v160_07_dkc.png)
+![Zelda: A Link to the Past](docs/images/v160_08_zelda3.png)
+![Super Mario Bros. 3](docs/images/v160_09_smb3.png)
+![Final Fantasy VII](docs/images/v160_10_ff7.png)
+![Crash Bandicoot 2](docs/images/v160_11_crash2.png)
 
 ### Composite look on the aperture grille
 
 The same signal code now works with the aperture grille too: load `4k-composite` or `ally-composite`, or raise `RF / composite look: amount` in the menu section `[ RF / COMPOSITE LOOK ]` of any aperture grille preset. It is off (0) in all other presets, so they look the same as before. If text gets too colourful, lower `Rainbow fringes`.
 
-![Sonic 3: no shader / aperture grille / aperture grille with the composite look](docs/images/v160_09_grille_composite.png)
+![Sonic 2: no shader / aperture grille / aperture grille with the composite look](docs/images/v160_12_grille_composite.png)
 
 The slot mask is heavier than the aperture grille. On the ROG Ally (1080p, GPU use): PS1 at 3x internal resolution, aperture grille about 35%, slot mask about 47%; SNES, about 18% and 32%.
 
