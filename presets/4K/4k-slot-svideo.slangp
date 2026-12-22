@@ -1,10 +1,12 @@
 #reference "4k-slot.slangp"
-# slot mask + S-Video: brightness and colour travel on separate wires,
-# so no rainbow fringes, no dot crawl, no grain. Colour is still a little soft (same colour bandwidth).
-# Turn the core's own NTSC / RF / blur filter OFF, or the picture is filtered twice.
-LUMA_BLUR = "0.120000"
+# 4K slot mask, S-Video: luma and colour on separate wires, a little softer.
+CHROMA_BLUR = "0.450000"
+CHROMA_TAIL = "0.450000"
+LUMA_BLUR = "0.200000"
 LUMA_TAIL = "0.250000"
+RGB_BLUR_X = "0.100000"
+RGB_BLUR_Y = "0.250000"
+SX_GLOWB = "0.680000"
+SX_HALO = "0.380000"
+SX_HSPR = "0.250000"
 SX_RF = "0.000000"
-SX_HSHARP = "1.000000"
-SX_HGAM = "1.000000"
-DITHER = "0.000000"

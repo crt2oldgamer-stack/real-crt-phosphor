@@ -1,4 +1,0 @@
-#reference "ally-slot.slangp"
-# 1080p SFC slot mask. Same as ally-slot.slangp, plus slot cover on bright colours
-# (same as 4k-sfc-slot): fills big text strokes so the slot grid does not show through them.
-SX_COVB = "0.300000"

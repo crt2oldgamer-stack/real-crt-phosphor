@@ -1,4 +1,4 @@
-// Real CRT Phosphor v1.5.0 (aperture grille pass UBO = ubo.inc + grille fields) - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.6.0 (aperture grille pass UBO = ubo.inc + grille fields) - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 layout(std140, set = 0, binding = 0) uniform UBO
 {
     mat4 MVP;
@@ -11,5 +11,6 @@ layout(std140, set = 0, binding = 0) uniform UBO
     float GK_SP10, GK_CURVE, CURVATURE, CORNER, VIGNETTE, MASK_CURVE;
     float PRESCALE;
     float GK_SP8, GK_GR, ST_DARK, ST_BRIGHT, ST_EDGE, MELT_START, MELT_END, MELT_DARK, MELT_BRIGHT, MELT_BLOB;
+    float GK_SP12, GK_RF, SX_RF, SX_RF_RAIN, SX_RF_SOFT, SX_RF_NOISE, SX_RF_CRAWL;
 } global;
 vec3 gk_toLinear(vec3 c) { return pow(clamp(c, 0.0, 1.0), vec3(2.2 * global.GAMMA_IN)) * vec3(global.WP_R, global.WP_G, global.WP_B); }

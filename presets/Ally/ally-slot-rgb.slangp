@@ -1,12 +1,11 @@
 #reference "ally-slot.slangp"
-# 1080p slot mask + RGB (SCART / JP-21 / RGB monitor): the sharpest signal.
-# No rainbow, no grain, colour as sharp as brightness.
-# Turn the core's own NTSC / RF / blur filter OFF, or the picture is filtered twice.
-LUMA_BLUR = "0.100000"
-LUMA_TAIL = "0.200000"
-CHROMA_BLUR = "0.200000"
-CHROMA_TAIL = "0.100000"
+# 1080p (ROG Ally and other 1080p screens) slot mask, RGB / SCART / component: no signal blur, the sharpest.
+CHROMA_BLUR = "0.250000"
+CHROMA_TAIL = "0.250000"
+LUMA_BLUR = "0.150000"
+LUMA_TAIL = "0.150000"
+RGB_BLUR_X = "0.000000"
+RGB_BLUR_Y = "0.000001"
+SX_GLOWB = "0.650000"
+SX_HALO = "0.350000"
 SX_RF = "0.000000"
-SX_HSHARP = "1.000000"
-SX_HGAM = "1.000000"
-DITHER = "0.000000"

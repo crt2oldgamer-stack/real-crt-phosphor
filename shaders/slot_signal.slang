@@ -1,5 +1,5 @@
 #version 450
-// Real CRT Phosphor v1.5.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.6.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 // Pass 1 of the SLOT MASK chain (replaces dither.slang there; the grille chain keeps dither.slang).
 // 1) Dither blending, same as dither.slang.
 // 2) RF / composite look (SX_RF, 0 = off): the picture is turned into one composite signal and decoded
@@ -13,8 +13,8 @@
 //    Works on the game's own pixels, so it does the same on every core.
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; } params;
 #include "params.inc"
-#include "params_slot.inc"
-#include "ubo_slot.inc"
+#include "params_slotmask.inc"
+#include "ubo_slotmask.inc"
 #include "common.inc"
 #pragma stage vertex
 layout(location = 0) in vec4 Position;
@@ -74,7 +74,13 @@ void main()
     float Wc   = max(SS.x / N, 1.0);                             // game pixels per line
     float xpos = vTexCoord.x * SS.x / Nr;                        // position in game pixels
     float xc   = floor(xpos) + 0.5;                              // this game pixel's centre
-    float line = floor(vTexCoord.y * SS.y / Nr);
+    // "Internal res" 1 keeps a 3D upscale at full size: K of its pixels make one console pixel. The reading window and the
+    // line by line phase are sized in console pixels, so a 2x-4x picture gets the same fringes as 1x (before, the phase
+    // turned every 1/K line and the fringes cancelled out). K = 1: as before.
+    float K    = min(gk_kept(SS.xy), 8.0);
+    float ns   = (K > 2.5) ? 1.0 : ((K > 1.5) ? 2.0 : 4.0);      // samples per pixel: at least 4 per console pixel (3x: 3)
+    float rch  = 5.0 * K;
+    float line = floor(vTexCoord.y * SS.y / (Nr * K));
     float cyc  = 170.67 / Wc;                                    // subcarrier cycles per game pixel
     float P    = 1.0 / cyc;                                      // one cycle, in game pixels
     float fr   = (global.SX_RF_CRAWL > 0.5) ? mod(float(params.FrameCount), 2.0) : 0.0;
@@ -83,21 +89,22 @@ void main()
     // composite signal sampled 4 times per game pixel, 5 pixels each side (samples within 5 px of the centre).
     // Each game pixel is read once (11 reads) and the carrier is turned by a fixed step from sample to sample
     // (one cos/sin pair for the whole window), so this costs about a quarter of reading every sample.
-    float dth = 2.0 * PI * cyc * 0.25;
+    float dth = 2.0 * PI * cyc / ns;
     float cd = cos(dth), sd = sin(dth);
-    float p0 = floor(xc) - 5.0;
+    float p0 = floor(xc) - floor(rch + 0.5);
     float ph = 2.0 * PI * cyc * p0 + ph0;
     float cs = cos(ph), sn = sin(ph);
     float yf = 0.0, yc = 0.0, wy = 0.0;      // luma: decoded from the signal / filtered directly
     vec2  qf = vec2(0.0), qc = vec2(0.0);    // colour (I, Q): demodulated / filtered directly
     float wq = 0.0;
     float iP2 = 1.0 / (1.44 * P * P);
-    for (int i = 0; i <= 10; i++) {
+    int nr = int(2.0 * floor(rch + 0.5)), nq = int(ns);
+    for (int i = 0; i <= nr; i++) {
         float p = p0 + float(i);
-        vec3  k = gk_yiq(texture(Source, gk_cc(vec2((p + 0.5) * Nr * SS.z, vTexCoord.y), SS, cN)).rgb);
-        for (int q = 0; q < 4; q++) {
-            float d = abs(p + 0.25 * float(q) - xc);
-            if (d < 5.001) {
+        vec3  k = gk_yiq(textureLod(Source, gk_cc(vec2((p + 0.5) * Nr * SS.z, vTexCoord.y), SS, cN), 0.0).rgb);
+        for (int q = 0; q < nq; q++) {
+            float d = abs(p + float(q) / ns - xc);
+            if (d < rch + 0.001) {
                 float sig = k.x + k.y * cs + k.z * sn;
                 float a = max(1.0 - d / P, 0.0);                  // luma: triangle 2 cycles wide (removes the carrier)
                 float b = exp(-0.5 * d * d * iP2);                // colour: about 1.2 cycles each side (TV chroma bandwidth)

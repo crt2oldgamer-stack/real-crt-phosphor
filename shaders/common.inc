@@ -1,4 +1,4 @@
-// Real CRT Phosphor v1.5.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.6.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 // ---- shared helpers (included by every pass) ----
 // Input height relative to a 240-line TV picture: 1 = 240p/224p, 2 = 480 (hi-res/interlaced OR 2x upscale), 4 = 960 ...
 // v1.4.3: PSP pictures are 272 lines, so a 4x PSP upscale is 1088 lines (1088 / 240 = 4.53 -> 5, wrong). A height that is
@@ -45,6 +45,10 @@ float gk_pspk(float nW) { return nW / 768.0; }
 float gk_ks(float nW, vec2 s)   { if (gk_isp(s)) return gk_pspk(nW); return gk_wide(nW, s) ? nW / 256.0 : gk_k(nW); }
 // glow is light spreading in the glass and phosphor: in wide mode it keeps its size on screen
 float gk_kg(float nW, vec2 s)   { if (gk_isp(s)) return gk_pspk(nW); return gk_wide(nW, s) ? max(nW / 256.0, 0.5) : gk_k(nW); }
+// "Internal res" 1 keeps a 3D upscale at its full size: gk_kept = how many of its pixels make one console pixel (1 = nothing kept).
+// The signal blur is sized in console pixels, so it keeps its width on screen (before, a 3x picture got a blur 1/3 as wide)
+float gk_kept(vec2 s) { if (global.PRESCALE > 0.5 || global.CONTENT_SCALE < 0.5 || gk_isp(s)) return 1.0; float L = gk_L(s); float n = s.y / 448.0; if (n > 1.5 && abs(n - floor(n + 0.5)) < 0.002) L = 2.0 * floor(n + 0.5); /* PS2 448-line upscales: 4x = 1792 */ return max((mod(L, 2.0) < 0.5 ? L * 0.5 : L) / gk_box(s), 1.0); }
+float gk_sig(float nW, vec2 s) { float r = gk_kept(s); return gk_ks(nW / r, s) * r; }
 vec3 gk_toYIQ(vec3 c) {
     return vec3(dot(c, vec3(0.299, 0.587, 0.114)),
                 dot(c, vec3(0.596, -0.274, -0.322)),

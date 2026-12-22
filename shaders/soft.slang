@@ -1,5 +1,5 @@
 #version 450
-// Real CRT Phosphor v1.5.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.6.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 // Pass 2: small blur in every direction (up/down/left/right at once), linear light, on the native pixel grid.
 // Balances the rightward analog smear so softening does not lean to one side.
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; } params;
@@ -25,7 +25,7 @@ void main()
     float N = gk_box(params.SourceSize.xy);
     float cN = gk_cmp(params.SourceSize.xy);      // v1.4.4 compact layout
     if (gk_skip(vTexCoord, params.SourceSize, cN)) { discard; }
-    vec2 st = N / cN * params.SourceSize.zw;     // one content pixel in each direction
+    vec2 st = N / cN * gk_kept(params.SourceSize.xy) * params.SourceSize.zw;     // one content pixel in each direction
     if (gk_isp(params.SourceSize.xy)) sa = max(sa * (params.SourceSize.x / N) / 960.0, 0.05);   // v1.4.4 PSP: same size on screen as 2x
     vec3 acc = vec3(0.0); float ws = 0.0;
     for (int y = -2; y <= 2; y++) {

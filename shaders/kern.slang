@@ -1,5 +1,5 @@
 #version 450
-// Real CRT Phosphor v1.5.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.6.0 - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 // Pass 3: lookup row of the horizontal filter weights (only the first row / first 128 texels are used).
 // The weights are the same for every pixel, so they are computed once here instead of per pixel in the signal pass.
 layout(push_constant) uniform Push { vec4 SourceSize; vec4 OriginalSize; vec4 OutputSize; uint FrameCount; } params;
@@ -37,7 +37,7 @@ void main()
         FragColor = vec4(mix(a, b, f) * (1.0 - 0.3 * 4.0 * f * (1.0 - f)), 1.0);
         return;
     }
-    float k  = gk_ks(nW, params.SourceSize.xy);         // v1.4.4: PSP-aware (same as gk_k otherwise)
+    float k  = gk_sig(nW, params.SourceSize.xy);         // v1.4.4: PSP-aware (same as gk_k otherwise)
     float sY  = global.LUMA_BLUR * k;
     float tY  = global.LUMA_TAIL * k;
     float sY2 = sqrt(sY * sY + 1.44 * k * k);

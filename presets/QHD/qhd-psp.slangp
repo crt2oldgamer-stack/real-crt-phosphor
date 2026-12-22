@@ -1,0 +1,7 @@
+#reference "qhd-base.slangp"
+# QHD (2560x1440) aperture grille, PSP: halfway between 4k-psp and ally-psp.
+SOFT_ALL = "0.225000"
+LUMA_BLUR = "0.825000"
+LUMA_TAIL = "1.075000"
+VERT_BLUR = "0.575000"
+FINAL_BLUR = "0.475000"

@@ -1,4 +1,4 @@
-Real CRT Phosphor v1.5.0 — CRT shader for RetroArch (slang)
+Real CRT Phosphor v1.6.0 — CRT shader for RetroArch (slang)
 by gunkun (concept, direction, testing, tuning)
 AI-generated work: most of the code was written by AI (Claude, ChatGPT). See LICENSE.txt
 
@@ -8,9 +8,9 @@ total light is preserved so widening never dims or muddies the image.
 
 Install: copy the real-crt-phosphor folder into RetroArch/shaders/shaders_slang/,
 load real-crt-phosphor.slangp (aperture grille) or real-crt-phosphor-slot.slangp (slot mask),
-or a tuned preset from presets/4K or presets/Ally.
+or a tuned preset from presets/4K, presets/QHD (2560x1440) or presets/Ally (1080p).
 Per-game tweaks: adjust parameters, then Save Game Preset.
-Preset structure: system presets (4k-sfc, ally-ps1 ...) only inherit from 4k-base / ally-base.
+Preset structure: system presets (4k-sfc, qhd-sfc, ally-ps1 ...) only inherit from 4k-base / qhd-base / ally-base.
 To change all 4K presets edit 4k-base; to change one system edit only that file.
 Note: renaming a preset file in Explorer breaks the presets that #reference it. To make a new system
 preset, Load the base file first, adjust, then save it from RetroArch.
@@ -23,6 +23,41 @@ Bonus: GBA color fix (GBA Comfort Color) - presets/GBA/
   - Color only (1 pass, for handhelds): presets/GBA/gba-light, gba-medium, gba-strong.slangp
   - Color + CRT (15 passes): presets/GBA/gba-crt-light, gba-crt-medium, gba-crt-strong.slangp
   - Nothing extra to install: it is inside the real-crt-phosphor folder. See presets/GBA/README_EN.txt
+
+v1.6.0: the slot mask rebuilt again, slot presets by connection, a composite look for the aperture grille, QHD presets
+  1) New slot mask chain (real-crt-phosphor-slot.slangp: slot_signal, slot_beam, slot_mask)
+  - Light comes only from the R, G, B bars: no base picture under the mask, no cells filled with one colour.
+  - Fewer, clearer settings (14 slot values instead of 56 test values). The bars follow the picture row by row,
+    a colour that leads (skin, leaves, sky) gets a wider bar instead of a brighter one, and bright areas get a
+    soft glass glow over the mask.
+  - "Dark line between triads": darkens only the 1-pixel line where one R-G-B group meets the next.
+    The light taken from it goes back into the bars, so the picture keeps its brightness (depth 0.75 in the presets).
+    Where the picture is bright on both sides, the line is lighter ("lighter on bright", 0.5 = half as dark),
+    so bright areas do not turn into stripes; on outlines and dark areas it stays dark.
+  - "Side blur" / "Up-down blur" spread light into the next slots while the sharp picture stays on top.
+  - RF / composite rainbow now also works with 3D games at 2x-4x internal resolution.
+  2) Slot presets by connection, not by system (presets/4K and presets/Ally)
+  - *-slot = composite (the default look), *-slot-rgb (sharpest), *-slot-svideo, *-slot-composite, *-slot-rf (softest)
+  - Removed: *-sfc-slot, *-ps1/ps2/psp-slot (the connection decides the look, not the console).
+  - 4K: triad 5 px, slots 8 px. Ally (1080p): triad 4.5 px, slots 6 px, and lighter for handhelds:
+    Internal res 0 and no side / up-down blur (ROG Ally GPU use about the same as the v1.5.0 slot mask).
+  - Slot presets saved with v1.5.0 settings do not carry over (the slot settings changed): load a *-slot preset again.
+  3) "Internal res" (CONTENT_SCALE) 1 keeps a 3D game's 2x-4x upscale at full size; the signal blur now keeps its
+     width on screen. The menu name is clearer: "Internal res: 0 = shrink to console size, 1 = keep".
+  4) RF / composite look for the aperture grille too (it was slot mask only)
+  - New presets: 4k-composite, ally-composite. 1-pixel stripes (waterfalls, dithered shadows) start to blend, and edges
+    get faint rainbow fringes, like a console on the yellow AV cable. Works with every core.
+  - Menu: [ RF / COMPOSITE LOOK ] at the bottom of the aperture grille menu. Amount 0 = off (all other presets).
+    Too much rainbow on text: lower "Rainbow fringes" (0.75 -> 0.45). Fringes should stand still: "Dot crawl" 0.
+    More like an RF cable: Rainbow fringes 1.05, Fine detail softened 0.8, RF grain 0.3.
+  5) New presets for QHD / 1440p monitors: presets/QHD (tuned on a 27-inch 2560x1440 monitor)
+  - Aperture grille: triad 3 px, other values between the 4K and the Ally presets. qhd-base, -sfc, -ps1, -ps2, -ps2-2d, -psp,
+    -composite, -rf (strong rainbow, smear and grain, like the antenna cable), -up2x / -up3x / -up4x.
+  - Slot mask: triad 4 px, slots 6 px. qhd-slot (= composite), -slot-rgb, -slot-svideo, -slot-composite, -slot-rf.
+  - Keep the 4K folder next to it: the QHD slot presets and qhd-ps2-2d build on files in presets/4K.
+  - Two monitors with different Windows scaling (e.g. 150 % and 100 %)? RetroArch can draw at the wrong size on the second one
+    and Windows shrinks the picture, which blurs the mask. Give both monitors the same scale.
+  - All other aperture grille presets, the GBA bonus and the Lite folder give the same picture as v1.5.0.
 
 v1.5.0: a new slot mask, RF / composite looks, and a Lite version
   1) The slot mask is rebuilt from scratch (real-crt-phosphor-slot.slangp, the *-slot presets)
@@ -45,9 +80,9 @@ v1.5.0: a new slot mask, RF / composite looks, and a Lite version
   - Fix: with SwanStation at 3x, a thin line of a wider screen (e.g. the FF7 status screen) could stay at the right edge
   - New 4k-ps2-2d values; the GBA color shader now compiles with D3D11/D3D12 too
 
-Presets: aperture grille = *-base, *-sfc, *-ps1, *-ps2, *-psp, *-ps2-2d, *-upNx.
-         slot mask = *-slot (4K slot length 3.0, Ally 1.8), *-sfc-slot (big SNES text), *-ps1/ps2/psp-slot,
-         *-slot-rf / -composite / -svideo / -rgb (RF is the softest, RGB the sharpest).
+Presets: aperture grille = *-base, *-sfc, *-ps1, *-ps2, *-psp, *-ps2-2d, *-upNx, *-composite (v1.6.0), qhd-rf (v1.6.0).
+         slot mask = *-slot (composite, the default), *-slot-rgb / -svideo / -composite / -rf
+         (RGB is the sharpest, RF the softest).
 Tip: if the bsnes core option NTSC filter (RF ...) is on, it stacks with the shader's RF look: turn it off.
 
 v1.4.4: lighter 3x/4x upscales, and PSP looks the same at every internal resolution
@@ -131,7 +166,6 @@ v1.3: new optional screen curvature, off by default.
   The picture is bent BEFORE the scanlines and RGB stripes are drawn, so there is none of the moire
   you get from appending a separate curvature shader. By default the RGB stripes stay straight on the screen;
   the picture and scanlines curve. Curvature 0 gives exactly the v1.2 picture.
-  With the slot mask, Slot lock can drift slightly from the scanlines at strong curvature.
 
 v1.2: new optional phosphor afterglow (motion trail), off by default.
   Menu: [ PHOSPHOR AFTERGLOW ] at the bottom.
@@ -154,7 +188,7 @@ v1.1.1: speed-up for phone and tablet GPUs, same picture.
   Existing presets and game presets keep working: just overwrite the folder.
 
 v1.1: new "Mask type" parameter — 0 Aperture Grille (default), 1 Slot Mask. (Replaced in v1.5.0 by the separate slot chain.)
-Recommended pitch: Grille 4.5, Slot 3 (larger slot pitch makes the slot gaps look harsh).
+Recommended pitch: Grille 4.5 (QHD 3), Slot 5 at 4K, 4 at QHD, 4.5 at 1080p.
 presets/4K/4k-ps2-2d: values tuned by gunkun for PS2 2D games (soft sprite edges, normal pitch 4.5).
 presets/Ally/ally-ps2-2d: pitch 1.5 acts as a fine colour blend that smooths 2D sprite edges.
 

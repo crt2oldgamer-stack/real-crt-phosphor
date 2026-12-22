@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.6.0 (2026-12-22)
+- **Slot mask rebuilt again** as a lean chain: `slot_signal.slang`, `slot_beam.slang`, `slot_mask.slang` (+ `params_slotmask.inc`,
+  `ubo_slotmask.inc`), loaded by `real-crt-phosphor-slot.slangp`. The v1.5.0 slot files (`dither_slot`, `beam_slot`, `rgb_slot`,
+  `params_slot.inc`, `ubo_slot.inc`) are removed. Light comes only from the R, G, B bars (no base picture, no flat-filled cells).
+  14 slot settings: slot length / gap, bar width / side softness, wider bar where one colour leads, glass glow (+ more where
+  bright), dark line between triads (depth / width), side and up-down blur that keep the sharp picture on top, RF / composite.
+- **Dark line between triads** (`SX_VLINE`, `SX_VLINEW`, `SX_VLINEB`): darkens only the 1-pixel line where one R-G-B group meets the next and
+  gives that light back to the bars, so the picture keeps its brightness. Where both sides are bright the line is lighter
+  ("lighter on bright"), so bright areas do not turn into stripes. Depth 0.75, lighter on bright 0.5 in all slot presets.
+- **Slot presets by connection, not by system**: `*-slot` (= composite, the default), `*-slot-rgb`, `*-slot-svideo`,
+  `*-slot-composite`, `*-slot-rf`, for 4K (triad 5 px, slots 8 px) and Ally / 1080p (triad 4.5 px, slots 6 px; lighter: `Internal res` 0, no side / up-down blur). Removed:
+  `*-sfc-slot`, `*-ps1-slot`, `*-ps2-slot`, `*-psp-slot`. Slot presets saved with v1.5.0 settings do not carry over.
+- **RF / composite look for the aperture grille too** (it was slot mask only): `dither.slang` now has the same signal code as
+  `slot_signal.slang`, with its own menu section [ RF / COMPOSITE LOOK ] (`SX_RF`, default 0 = off). New presets `4k-composite`
+  and `ally-composite`. With `SX_RF` 0 the picture is the same as before.
+- **New presets for QHD / 1440p monitors** (`presets/QHD`, 16 files, tuned on a 27-inch 2560x1440 monitor). Aperture grille: triad 3 px,
+  other values between the 4K and Ally presets, plus `qhd-composite` and a strong `qhd-rf`. Slot mask: triad 4 px, slots 6 px, one preset
+  per connection. Presets only, no shader change. `qhd-slot*` and `qhd-ps2-2d` build on files in `presets/4K`.
+- RF / composite rainbow now also appears with 3D games at 2x-4x internal resolution.
+- `Internal res` (CONTENT_SCALE) 1 now keeps the signal blur width on screen (it was 1/N as wide at N x). Clearer menu name:
+  "Internal res: 0 = shrink to console size, 1 = keep". Aperture grille presets: same picture as v1.5.0 (default 0).
+- Web previews: `docs/slot.html` uses the new slot chain and presets; `docs/index.html` rebuilt (same picture).
+- Unchanged: the picture of all other aperture grille presets, GBA bonus, Lite version.
+
 ## v1.5.0 (2026-12-15)
 - **New slot mask**, rebuilt from scratch, as its own chain `real-crt-phosphor-slot.slangp` (passes 1, 10, 11 differ).
   Made for readable text: low light spreading, the slot pattern softens pixel edges. Bright colours close the slot gaps

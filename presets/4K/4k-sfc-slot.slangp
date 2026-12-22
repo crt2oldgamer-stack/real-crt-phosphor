@@ -1,6 +1,0 @@
-#reference "4k-slot.slangp"
-# 4K SFC slot mask. Same as 4k-slot.slangp, plus slot cover on bright colours.
-# Early and mid SFC games use big text: inside long, thick strokes the slot grid showed through
-# and the letters looked like mesh. Covering bright slots a little with the picture's own colour
-# fills the strokes (like melt on the aperture grille). Dark areas are not touched.
-SX_COVB = "0.300000"

@@ -1,0 +1,3 @@
+#reference "../4K/4k-ps2-2d.slangp"
+# QHD (2560x1440) aperture grille, PS2 2D games: 4k-ps2-2d with the QHD triad.
+MASK_PITCH = "3.000000"

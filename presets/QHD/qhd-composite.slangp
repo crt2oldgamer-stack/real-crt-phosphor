@@ -1,0 +1,6 @@
+#reference "qhd-base.slangp"
+# QHD (2560x1440) aperture grille, composite cable (AV) look, lighter rainbow than 4k-composite.
+SX_RF = "1.000000"
+SX_RF_RAIN = "0.500000"
+SX_RF_SOFT = "0.450000"
+SX_RF_NOISE = "0.050000"

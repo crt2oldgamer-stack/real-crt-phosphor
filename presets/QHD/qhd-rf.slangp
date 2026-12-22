@@ -1,0 +1,8 @@
+#reference "qhd-composite.slangp"
+# QHD (2560x1440) aperture grille, RF (antenna / RF switch box) look: qhd-composite with strong rainbow, smear and grain.
+SX_RF_RAIN = "1.050000"
+SX_RF_SOFT = "0.800000"
+SX_RF_NOISE = "0.300000"
+LUMA_BLUR = "0.400000"
+LUMA_TAIL = "0.700000"
+CHROMA_BLUR = "0.700000"

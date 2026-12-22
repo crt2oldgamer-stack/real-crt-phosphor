@@ -1,3 +1,0 @@
-#reference "4k-slot.slangp"
-# 4K PS2 slot mask: the slot mask preset as it is. The slot mask keeps the signal blur low (text reads best),
-# so the PS2 blur values of 4k-ps2 are not used here. Per-game tweaks: load this, then Save Game Preset.

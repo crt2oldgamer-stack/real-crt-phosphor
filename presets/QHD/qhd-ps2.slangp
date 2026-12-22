@@ -1,0 +1,10 @@
+#reference "qhd-base.slangp"
+# QHD (2560x1440) aperture grille, PS2: halfway between 4k-ps2 and ally-ps2.
+SOFT_ALL = "0.000000"
+LUMA_BLUR = "0.425000"
+LUMA_TAIL = "0.425000"
+CHROMA_TAIL = "0.600000"
+VERT_BLUR = "0.300000"
+MELT_BRIGHT = "0.600000"
+CONVERGE = "0.000000"
+FINAL_BLUR = "0.350000"

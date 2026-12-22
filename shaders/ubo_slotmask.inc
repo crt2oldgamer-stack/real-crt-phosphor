@@ -1,4 +1,4 @@
-// Real CRT Phosphor v1.5.0 (slot pass UBO = ubo.inc + slot fields) - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
+// Real CRT Phosphor v1.6.0 (slot pass UBO = ubo.inc + slot fields) - AI-assisted (Claude / ChatGPT), by gunkun. Non-commercial use free. See LICENSE.txt
 layout(std140, set = 0, binding = 0) uniform UBO
 {
     mat4 MVP;
@@ -10,6 +10,6 @@ layout(std140, set = 0, binding = 0) uniform UBO
     float GK_SP9, GK_AG, AFTERGLOW, AG_TIME, AG_RED;
     float GK_SP10, GK_CURVE, CURVATURE, CORNER, VIGNETTE, MASK_CURVE;
     float PRESCALE;
-    float GK_SP11, GK_SX, SX_BEAMRGB, SX_LEN, SX_GAP, SX_GROW, SX_END, SX_SIDE, SX_WDARK, SX_WBRIGHT, SX_CLUMP, SX_CSTART, SX_CEND, SX_CELLW, SX_EVEN, SX_FILL, SX_FSTART, SX_FEND, SX_HALO, SX_HALO_R, SX_CVERT, SX_COVD, SX_COVB, SX_SLIDE, SX_LOCK, SX_EDGE, SX_TLOCK, SX_RF, SX_RF_RAIN, SX_RF_SOFT, SX_RF_NOISE, SX_RF_CRAWL, SX_HSHARP, SX_HGAM;
+    float GK_SP11, GK_SX, SX_LEN, SX_GAP, SX_WIDTH, SX_SIDE, SX_DOM, SX_HALO, SX_GLOWB, SX_VLINE, SX_VLINEW, SX_VLINEB, SX_HSPR, SX_HKEEP, SX_VSPR, SX_VKEEP, SX_RF, SX_RF_RAIN, SX_RF_SOFT, SX_RF_NOISE, SX_RF_CRAWL;
 } global;
 vec3 gk_toLinear(vec3 c) { return pow(clamp(c, 0.0, 1.0), vec3(2.2 * global.GAMMA_IN)) * vec3(global.WP_R, global.WP_G, global.WP_B); }

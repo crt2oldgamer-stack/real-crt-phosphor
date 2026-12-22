@@ -1,4 +1,4 @@
-Real CRT Phosphor v1.5.0 — RetroArch용 CRT 셰이더 (slang)
+Real CRT Phosphor v1.6.0 — RetroArch용 CRT 셰이더 (slang)
 제작: 건군 (기획·방향·실기 테스트·튜닝)
 AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니다. 자세한 내용은 LICENSE_KR.txt
 
@@ -14,10 +14,10 @@ AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니�
   2) 비디오 드라이버는 Vulkan(권장) 또는 glcore, D3D11 등 slang을 지원하는 것.
   3) 게임 실행 → Quick Menu → Shaders → Load
      - 바로 써 보기: real-crt-phosphor.slangp (에퍼처 그릴), real-crt-phosphor-slot.slangp (슬롯 마스크)
-     - 추천 설정:   presets/4K/ (4K 모니터), presets/Ally/ (1080p 휴대기기)
+     - 추천 설정:   presets/4K/ (4K 모니터), presets/QHD/ (2560x1440 모니터), presets/Ally/ (1080p 휴대기기)
   4) 마음에 들면 Save → Save Core Preset (기종마다)
   - 게임마다 미세 조정: 그 게임에서 Shader Parameters를 바꾼 뒤 Save → Save Game Preset
-  - 프리셋 구조: 기종 프리셋(4k-sfc, ally-ps1 ...)은 4k-base / ally-base 만 물려받습니다.
+  - 프리셋 구조: 기종 프리셋(4k-sfc, qhd-sfc, ally-ps1 ...)은 4k-base / qhd-base / ally-base 만 물려받습니다.
     4K 전체를 바꾸려면 4k-base만, 한 기종만 바꾸려면 그 기종 파일만 고치면 됩니다.
   - 주의: 프리셋 파일 이름을 탐색기에서 바꾸면 그 파일을 가리키던 연결(#reference)이 끊깁니다.
     새 기종 프리셋은 base 파일을 먼저 Load 한 뒤 조정해서 RetroArch에서 저장하세요.
@@ -29,6 +29,40 @@ AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니�
   - 색만 (1패스, 휴대기기용): presets/GBA/gba-light, gba-medium, gba-strong.slangp
   - 색 + CRT (15패스): presets/GBA/gba-crt-light, gba-crt-medium, gba-crt-strong.slangp
   - 따로 설치할 것 없음 (real-crt-phosphor 폴더 안에 들어 있음). 자세한 내용은 presets/GBA/README_KR.txt
+
+■ v1.6.0: 슬롯 마스크를 다시 만듦 + 연결 방식별 슬롯 프리셋 + 에퍼처 그릴에도 컴포지트 느낌 + QHD 프리셋
+  1) 새 슬롯 마스크 (real-crt-phosphor-slot.slangp: slot_signal, slot_beam, slot_mask)
+     - 빛은 R·G·B 막대에서만 나옵니다. 마스크 밑에 그림을 깔거나 칸을 한 색으로 칠하지 않습니다.
+     - 설정을 줄였습니다(시험 값 56개 → 슬롯 값 14개). 막대는 줄마다 그림을 따라가고, 한 색이 강한 곳(피부·잎·하늘)은
+       막대가 더 밝아지는 대신 넓어지며, 밝은 곳에는 마스크 위에 옅은 유리 번짐이 얹힙니다.
+     - "Dark line between triads": RGB 묶음과 묶음이 만나는 화면 1픽셀 줄만 어둡게 합니다.
+       뺀 빛은 막대에 되돌려 화면 밝기는 그대로입니다 (프리셋은 진하기 0.75).
+       줄 양옆이 모두 밝은 곳은 줄이 덜 어두워집니다 ("lighter on bright", 0.5 = 절반만 어둡게).
+       밝은 면이 줄무늬처럼 보이지 않고, 윤곽·어두운 곳은 그대로 진합니다.
+     - "Side blur" / "Up-down blur": 또렷한 그림은 그대로 두고 빛만 옆·위아래 슬롯으로 번집니다.
+     - RF·컴포지트 무지개가 내부 해상도 2~4배 3D 게임에서도 나옵니다.
+  2) 슬롯 프리셋은 기종별이 아니라 연결 방식별 (presets/4K, presets/Ally)
+     - *-slot = 컴포지트(기본), *-slot-rgb(가장 선명), *-slot-svideo, *-slot-composite, *-slot-rf(가장 부드러움)
+     - 뺀 것: *-sfc-slot, *-ps1/ps2/psp-slot (느낌은 기종보다 연결 방식이 결정).
+     - 4K: 묶음 5px, 슬롯 8px. Ally(1080p): 묶음 4.5px, 슬롯 6px, 휴대기기용으로 가볍게:
+       Internal res 0, 옆·위아래 번짐 없음 (ROG Ally GPU 사용률이 v1.5.0 슬롯과 비슷).
+     - v1.5.0 슬롯 설정으로 저장한 프리셋은 값이 넘어오지 않습니다(슬롯 설정이 바뀜). *-slot 프리셋을 다시 불러오세요.
+  3) "Internal res"(CONTENT_SCALE) 1이면 3D 게임의 2~4배 화면을 줄이지 않고 쓰며, 신호 번짐이 화면에서 같은 폭을 유지합니다.
+     메뉴 이름도 알기 쉽게 바꿈: "Internal res: 0 = shrink to console size, 1 = keep".
+  4) 에퍼처 그릴에도 RF·컴포지트 느낌 (전에는 슬롯 마스크 전용)
+     - 새 프리셋: 4k-composite, ally-composite. 1픽셀 줄무늬(폭포·그림자 디더)가 섞이기 시작하고, 가장자리에 옅은 무지개가
+       생깁니다. 노란 AV 단자로 연결한 느낌이며 모든 코어에서 됩니다.
+     - 메뉴: 에퍼처 그릴 메뉴 맨 아래 [ RF / COMPOSITE LOOK ]. amount 0 = 끔 (나머지 프리셋은 모두 0).
+       글자의 무지개가 강하면 "Rainbow fringes"를 0.75 → 0.45, 무지개가 움직이는 게 싫으면 "Dot crawl"을 0으로.
+       RF 단자에 가깝게: Rainbow fringes 1.05, Fine detail softened 0.8, RF grain 0.3.
+  5) QHD(1440p) 모니터용 프리셋: presets/QHD (27인치 2560x1440 모니터에서 맞춤)
+     - 에퍼처 그릴: 묶음 3px, 나머지는 4K와 Ally의 중간값. qhd-base, -sfc, -ps1, -ps2, -ps2-2d, -psp, -composite,
+       -rf(안테나 단자처럼 무지개·번짐·입자가 강함), -up2x / -up3x / -up4x.
+     - 슬롯 마스크: 묶음 4px, 슬롯 6px. qhd-slot(= 컴포지트), -slot-rgb, -slot-svideo, -slot-composite, -slot-rf.
+     - 4K 폴더도 함께 두세요. QHD 슬롯 프리셋과 qhd-ps2-2d는 presets/4K의 파일을 물려받습니다.
+     - 모니터 2대의 윈도우 배율이 다르면(예: 150%와 100%) 두 번째 모니터에서 RetroArch가 다른 크기로 그리고 윈도우가 줄여서
+       보여 줘 마스크가 뭉개질 수 있습니다. 두 모니터의 배율을 같게 맞추세요.
+  - 나머지 에퍼처 그릴 프리셋·GBA 보너스·라이트판은 v1.5.0과 같은 그림입니다.
 
 ■ v1.5.0: 새 슬롯 마스크 + RF·컴포지트 느낌 + 라이트판
   1) 슬롯 마스크를 처음부터 다시 만들었습니다 (real-crt-phosphor-slot.slangp, presets의 *-slot)
@@ -163,12 +197,12 @@ AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니�
                    real-crt-phosphor-slot.slangp, *-slot 프리셋. 메뉴 맨 아래 [ SLOT MASK ]
 
 ■ 추천 프리셋
-  presets/4K/   (32인치 4K 모니터)     presets/Ally/ (ROG Ally 1080p)
-    *-base / *-sfc / *-ps1 / *-ps2 / *-psp   Aperture Grille, 피치 4.5
-    *-slot                                   Slot Mask 기본 (피치 3, 4K 슬롯 길이 3.0 / Ally 1.8)
-    *-sfc-slot                               SFC 큰 글자용 (밝은 곳 슬롯 덮기 0.3)
-    *-ps1-slot / *-ps2-slot / *-psp-slot     기종별 슬롯 (*-slot과 같은 값)
-    *-slot-rf / -composite / -svideo / -rgb  연결 방식별 슬롯 (RF가 가장 부드럽고, RGB가 가장 선명)
+  presets/4K/   (32인치 4K 모니터)     presets/QHD/ (27인치 QHD 모니터)     presets/Ally/ (ROG Ally 1080p)
+    *-base / *-sfc / *-ps1 / *-ps2 / *-psp   Aperture Grille, 피치 4.5 (QHD 3)
+    *-composite                              Aperture Grille + 컴포지트(AV) 느낌
+    qhd-rf                                   Aperture Grille + RF 단자 느낌 (QHD만)
+    *-slot                                   Slot Mask 기본 = 컴포지트 (4K 묶음 5px·슬롯 8px / QHD 4px·6px / Ally 4.5px·6px, 가벼운 설정)
+    *-slot-rgb / -svideo / -composite / -rf  연결 방식별 슬롯 (RGB가 가장 선명하고, RF가 가장 부드러움)
     *-ps2-2d                                 PS2 2D 게임용 (4K: 건군 조정값, Ally: 피치 1.5)
     *-up2x / up3x / up4x                     3D 게임을 내부 해상도 2·3·4배로 할 때 (에퍼처 그릴)
   presets/GBA/  GBA 색 보정 보너스 (presets/GBA/README_KR.txt)
@@ -176,23 +210,25 @@ AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니�
   구조와 게임별 조정법: 위 "■ 설치" 아래 설명 참고
 
 ■ 자주 만지는 값
-  RGB triad pitch px       RGB 줄 묶음 간격. 0 = 자동. Grille은 4.5, Slot은 3 추천
+  RGB triad pitch px       RGB 줄 묶음 간격. 0 = 자동. Grille은 4.5(QHD 3), Slot은 4K 5 · QHD 4 · 1080p 4.5 추천
   Horizontal softness      가로 번짐 (게임마다 조정 포인트)
   Vertical softness        세로 번짐 (스캔라인을 부드럽게)
   Convergence error        R은 왼쪽, B는 오른쪽으로 살짝 어긋남. 0.4~0.6이면 옛날 TV 맛
   Brightness               4K 밝은 모니터는 1.0 전후
+  [ RF / COMPOSITE LOOK ] (에퍼처 그릴 메뉴 맨 아래)   RF·컴포지트 느낌. *-composite 프리셋은 켜져 있음, 나머지는 0
   [ SLOT MASK ] (슬롯 프리셋에서만 보임)
-  Slot length incl. gap    슬롯 한 칸 길이. 4K 3.0, 1080p 1.8
+  Slot length incl. gap    슬롯 한 칸 길이(묶음 배수). 4K 1.4, 1080p 1.5
   Gap between slots        슬롯 사이 틈. 낮추면 슬롯 무늬가 덜 튀어 보임 (게임마다 취향)
-  Slot cover: amount, bright colours   밝은 곳을 슬롯으로 덮어 큰 글자 획이 그물처럼 보이지 않게
+  Dark line between triads: depth      묶음 사이 세로줄 진하기 (화면 밝기는 그대로, 0 = 끔)
+  Dark line between triads: lighter on bright   양옆이 밝은 곳만 세로줄을 덜 어둡게 (0 = 끔, 1 = 아주 밝은 곳은 줄 없음)
+  Glass glow over the mask             마스크 위 옅은 빛. 낮추면 슬롯 무늬가 진해지지만 화면도 어두워짐
   RF / composite look: amount          RF·컴포지트 느낌 (0 = 끔). 아래 4줄이 무지개·부드러움·입자·움직임
-  Pixel edges: blend in TV signal gamma  어두운 작은 글자를 진하게 (1 = 켬)
 
 ■ 참고
   - 스크린샷을 축소해서 보면 RGB 줄이 사라지거나 무늬가 생깁니다. 원본 크기로 보세요.
   - 피치를 3 미만(예: 1.5)으로 두면 RGB 줄 대신 아주 고운 색 섞임으로 작동합니다.
     PS2 2D 게임에서는 도트 가장자리가 부드러워져 업스케일한 듯한 효과가 납니다(ally-ps2-2d).
-  - bsnes 코어 옵션의 NTSC 필터(RF 등)를 켜 두면 셰이더의 RF 느낌과 겹칩니다. 슬롯 RF를 쓸 때는 끄세요.
+  - bsnes 코어 옵션의 NTSC 필터(RF 등)를 켜 두면 셰이더의 RF 느낌과 겹칩니다. *-composite·*-slot-rf 등을 쓸 때는 끄세요.
 
 ■ 이용 조건 (자세한 내용은 LICENSE_KR.txt)
   - 비상업적 목적이면 자유롭게 사용·수정·재배포 가능 (출처 표기, 이용 조건 파일 포함)

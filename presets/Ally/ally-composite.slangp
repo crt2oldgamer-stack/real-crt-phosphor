@@ -1,0 +1,6 @@
+#reference "ally-base.slangp"
+# Ally aperture grille, composite cable (AV) look: ally-base + the RF / composite signal (menu: [ RF / COMPOSITE LOOK ]).
+SX_RF = "1.000000"
+SX_RF_RAIN = "0.750000"
+SX_RF_SOFT = "0.600000"
+SX_RF_NOISE = "0.050000"

@@ -1,0 +1,10 @@
+#reference "../4K/4k-slot.slangp"
+# QHD (2560x1440) slot mask default = composite: 4k-slot with triad 4 px, less rainbow and blur.
+MASK_PITCH = "4.000000"
+SX_LEN = "1.400000"
+SX_RF_RAIN = "0.300000"
+SX_RF_SOFT = "0.300000"
+LUMA_BLUR = "0.200000"
+LUMA_TAIL = "0.250000"
+CHROMA_BLUR = "0.450000"
+SX_RF_NOISE = "0.050000"

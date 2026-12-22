@@ -1,0 +1,4 @@
+#reference "qhd-base.slangp"
+# QHD (2560x1440) aperture grille, PS1: halfway between 4k-ps1 and ally-ps1.
+LUMA_BLUR = "0.450000"
+LUMA_TAIL = "0.500000"

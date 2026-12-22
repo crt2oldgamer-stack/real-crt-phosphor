@@ -1,0 +1,3 @@
+#reference "qhd-base.slangp"
+# QHD (2560x1440) aperture grille, SNES: a little softer sideways.
+LUMA_BLUR = "0.550000"
