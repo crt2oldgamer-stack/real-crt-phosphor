@@ -981,6 +981,16 @@ function detectAxisSoft(data, W, H, horizontal) {
   if (!res.length) return [L, 1];
   const mx = Math.max(...res.map(x => x[1]));
   let pick = L; for (const [n, v] of res) if (v >= 0.85 * mx) pick = n;
+  // tiles put their strongest edges on every 2nd or 3rd dot, so a grid 2-4 times too coarse can win (a RetroArch message on a
+  // shader-off picture of a 320x224 game was read as 160x112). Real dots leave edges on the borders in between too: then the finer grid is right
+  if (mx >= 1.6 && pick < L) for (const m of [4, 3, 2]) {
+    const n = pick * m, s = L / n; if (s < 3.5) continue;
+    const near = new Uint8Array(L - 1), e = new Float64Array(m), c = new Float64Array(m); let r = 0, q = 0;
+    for (let k = 1; k < n; k++) { const b = Math.round(k * s) - 1; for (let z = -1; z <= 1; z++) if (b + z >= 0 && b + z < L - 1) near[b + z] = 1; if (b >= 0 && b < L - 1) { e[k % m] += d[b]; c[k % m]++; } }
+    for (let i = 0; i < L - 1; i++) if (!near[i]) { r += d[i]; q++; }
+    let low = Infinity; for (let z = 1; z < m; z++) low = Math.min(low, e[z] / c[z]);   // every one of the new borders must carry edges, not only some
+    if (q && low > 0.6 * mean && low > 4 * (r / q)) { pick = n; break; }
+  }
   return [pick, mx];
 }
 // Common native resolutions, used when the picture is too blurry to read
