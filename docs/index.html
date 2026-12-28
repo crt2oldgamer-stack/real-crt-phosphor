@@ -51,6 +51,12 @@ aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto
 .prm.chg input[type=range]{accent-color:var(--warm)}
 .prm .rs{border:0;background:none;color:var(--muted);padding:0 2px;font-size:12px;visibility:hidden}
 .prm.chg .rs{visibility:visible}
+/* settings that work on the same thing stand together, every group in its own colour (the same groups and colours as the Windows tool) */
+#side .grp{--h:#4C9BFF;border-bottom:0;margin:0 0 9px;box-shadow:inset 4px 0 0 var(--h);background:color-mix(in srgb,var(--h) 6%,var(--panel))}
+#side .grp>summary{padding:7px 14px;background:color-mix(in srgb,var(--h) 22%,var(--panel));box-shadow:inset 4px 0 0 var(--h);color:color-mix(in srgb,var(--h) 45%,var(--text))}
+:root[data-theme="light"] #side .grp>summary{color:color-mix(in srgb,var(--h) 25%,var(--text))}
+#side .prm{padding-left:18px}
+#side .prm.alt{background:color-mix(in srgb,var(--h) 8%,transparent)}
 .view{position:relative;min-width:0;min-height:0;display:grid;grid-template-rows:auto 1fr}
 .vbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
 .vbar .lb{color:var(--muted);font-size:12px}
@@ -85,10 +91,8 @@ aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto
 .sidebar{position:sticky;top:0;z-index:3;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
 .sidebar .seg button{padding:5px 10px}
 .sidebar .ib{padding:5px 9px}
-#side.simple .grp>summary{display:none}
-#side.simple .grp{border-bottom:0;background:var(--panel)}
+#side.simple .grp.nokey{display:none}
 #side.simple .prm:not(.key){display:none}
-#side.simple .prm.key{padding-left:14px}
 .more{display:none;padding:10px 14px;color:var(--muted);font-size:12px}
 #side.simple .more{display:block}
 /* wipe compare */
@@ -142,7 +146,6 @@ dialog pre{background:var(--panel2);border:1px solid var(--line);border-radius:6
   #toast .acts button{padding:5px 10px}
   .pop{position:fixed;min-width:220px}
   .prm{padding:5px 12px 7px 20px}
-  #side.simple .prm.key{padding-left:12px}
 }
 /* portrait phone: picture on top, values below */
 @media (max-width:820px) and (orientation:portrait), (max-width:600px) {
@@ -1156,6 +1159,25 @@ function updateInfo() {
 
 // ================= parameter panel =================
 const KEYS = ['BRIGHT', 'GLOW', 'BEAM_DARK', 'BEAM_BRIGHT', 'MASK_PITCH', 'CONVERGE', 'LUMA_BLUR', 'SATURATION'];
+// [colour, Korean, English, values]: same names, order and colours as the Windows tool
+const HUES = ['#4C9BFF', '#F2A33C', '#45C6B8', '#EF6FA0', '#E8CF4A', '#A98BFF', '#5BD07A'];
+const GROUPS = [
+  [1, '해상도', 'Resolution', 'RASTER_LINES CONTENT_SCALE PRESCALE'],
+  [2, 'RF · 컴포지트', 'RF · Composite', 'SX_RF SX_RF_RAIN SX_RF_CRAWL SX_RF_SOFT SX_RF_NOISE'],
+  [3, '그림 번짐 · 선명도', 'Picture blur · Sharpness', 'LUMA_BLUR LUMA_TAIL SOFT_ALL PEAKING DITHER'],
+  [4, '색 번짐 · 어긋남', 'Color bleed · Color shift', 'CHROMA_BLUR CHROMA_TAIL CONVERGE'],
+  [5, '밝기 · 대비', 'Brightness · Contrast', 'BRIGHT KNEE LV_BLACK LV_WHITE S_LOW S_HIGH GAMMA_IN'],
+  [6, '색감', 'Color tone', 'SATURATION HUE WP_R WP_G WP_B'],
+  [0, 'RGB 바 모양', 'RGB bar shape', 'MASK_PITCH MASK_SIZE SX_LEN SX_GAP SX_WIDTH SX_SIDE SX_DOM ST_DARK ST_BRIGHT ST_EDGE'],
+  [1, '세로 스캔라인 · 슬롯 또렷하게', 'Vertical dark lines · Crisp slots', 'SX_CRISP SX_CUT SX_LAP SX_ALI SX_DOT SX_VLINE SX_VLINEW SX_VLINEB'],
+  [2, '슬롯 사이 번짐', 'Blur between slots', 'SX_HSPR SX_HKEEP SX_VSPR SX_VKEEP'],
+  [3, '밝은 곳 녹기', 'Bright areas melt', 'MELT_START MELT_END MELT_DARK MELT_BRIGHT MELT_BLOB'],
+  [4, '가로 주사선', 'Horizontal scanlines', 'BEAM_DARK BEAM_BRIGHT VERT_BLUR'],
+  [5, '유리 빛번짐 · 글로우', 'Glass glow · Glow', 'SX_HALO SX_GLOWB GLOW GLOW_R'],
+  [6, '마무리 블러', 'Final blur', 'RGB_BLUR_X RGB_BLUR_Y FINAL_BLUR'],
+  [0, '잔상', 'Afterglow', 'AFTERGLOW AG_TIME AG_RED'],
+  [1, '화면 곡률', 'Screen curvature', 'CURVATURE CORNER VIGNETTE MASK_CURVE'],
+].map(([h, ko, en, k]) => ({h, ko, en, keys: k.split(' ')}));
 let SIMPLE = (() => { try { return localStorage.getItem('rcp-simple') !== '0'; } catch (e) { return true; } })();
 function buildPanel() {
   const side = $('side'); side.innerHTML = '';
@@ -1169,14 +1191,14 @@ function buildPanel() {
   bar.querySelectorAll('[data-s]').forEach(b => b.onclick = () => setSimple(b.dataset.s === '1'));
   bar.querySelector('#bUndo').onclick = undo; bar.querySelector('#bRedo').onclick = redo;
   bar.querySelector('#bReset').onclick = () => { pushHist(); applyPreset(S.presetKey); };
-  let grp = null, body = null;
-  for (const p of PARAMS) {
-    if (p.name === 'GK_TITLE' || p.name === 'GK_INFO' || p.name.startsWith('GK_SP')) continue;
-    if (isHeader(p)) {
-      grp = document.createElement('details'); grp.className = 'grp'; grp.open = /INPUT|SCANLINES|GLOW|RGB/.test(p.label);
-      const sm = document.createElement('summary');
-      sm.innerHTML = `<span>${p.label.replace(/[\[\]]/g, '').replace(/\s*\(.*\)/, '').trim()}</span><span class="n"></span>`;
-      grp.appendChild(sm); side.appendChild(grp); body = grp; continue;
+  const known = new Set(GROUPS.flatMap(g => g.keys)), rest = PARAMS.filter(p => !isHeader(p) && !known.has(p.name)).map(p => p.name);
+  const list = GROUPS.concat(rest.length ? [{h: 2, ko: '기타', en: 'Other', keys: rest}] : []).flatMap(g => { const ps = g.keys.map(k => PARAMS.find(p => p.name === k && !isHeader(p))).filter(Boolean); return ps.map((p, i) => ({p, g, first: i === 0, key: ps.some(q => KEYS.includes(q.name))})); });
+  let body = null;
+  for (const {p, g, first, key} of list) {
+    if (first) {
+      body = document.createElement('details'); body.className = 'grp' + (key ? '' : ' nokey'); body.open = true; body.style.setProperty('--h', HUES[g.h]);
+      const sm = document.createElement('summary'); sm.innerHTML = `<span>${LANG === 'ko' ? g.ko : g.en}</span><span class="n"></span>`;
+      body.appendChild(sm); side.appendChild(body);
     }
     const row = document.createElement('div'); row.className = 'prm' + (KEYS.includes(p.name) ? ' key' : ''); row.dataset.n = p.name;
     const dec = p.st < 1 ? (String(p.st).split('.')[1] || '').length : 0;
@@ -1198,7 +1220,7 @@ function buildPanel() {
     num.addEventListener('change', () => { pushHist(); hideToast(); set(num.value, 'n'); });
     row.querySelector('.rs').addEventListener('click', () => { pushHist(); set(S.base[p.name] ?? p.d); });
     row._sync = () => { const v = S.vals[p.name] ?? p.d; rng.value = v; num.value = (+v).toFixed(dec); markRow(row, p); };
-    (body || side).appendChild(row);
+    body.appendChild(row);
   }
   const more = document.createElement('div'); more.className = 'more'; more.textContent = t('simpleMore', PARAMS.filter(q => !isHeader(q) && !KEYS.includes(q.name) && !q.name.startsWith('GK_')).length);
   side.appendChild(more);
@@ -1208,6 +1230,7 @@ function setSimple(on, quiet) {
   SIMPLE = on; if (!quiet) { try { localStorage.setItem('rcp-simple', on ? '1' : '0'); } catch (e) {} }
   const side = $('side');
   side.classList.toggle('simple', on);
+  side.querySelectorAll('.grp').forEach(g => [...g.querySelectorAll('.prm')].filter(r => !on || r.classList.contains('key')).forEach((r, i) => r.classList.toggle('alt', i % 2 === 1)));
   side.querySelectorAll('.grp').forEach(g => { if (on) { if (g._was === undefined) g._was = g.open; g.open = true; } else if (g._was !== undefined) { g.open = g._was; g._was = undefined; } });
   side.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', (b.dataset.s === '1') === on));
 }
