@@ -1,4 +1,4 @@
-Real CRT Phosphor v1.6.0 — CRT shader for RetroArch (slang)
+Real CRT Phosphor v1.6.1 — CRT shader for RetroArch (slang)
 by gunkun (concept, direction, testing, tuning)
 AI-generated work: most of the code was written by AI (Claude, ChatGPT). See LICENSE.txt
 
@@ -23,6 +23,20 @@ Bonus: GBA color fix (GBA Comfort Color) - presets/GBA/
   - Color only (1 pass, for handhelds): presets/GBA/gba-light, gba-medium, gba-strong.slangp
   - Color + CRT (15 passes): presets/GBA/gba-crt-light, gba-crt-medium, gba-crt-strong.slangp
   - Nothing extra to install: it is inside the real-crt-phosphor folder. See presets/GBA/README_EN.txt
+
+v1.6.1: dot-matched slot mask (new presets, nothing else changes)
+  - New presets, one per connection, in presets/4K, presets/QHD and presets/Ally:
+    *-slot-rgb-dot (sharpest), *-slot-svideo-dot, *-slot-dot (composite), *-slot-rf-dot (noisy and soft, like an antenna cable)
+    Colors are calmest on RF, then composite, and richest on S-Video and RGB ("Saturation").
+    RF at 1080p: noise and rainbow show less there than at 4K, so ally-slot-rf-dot uses stronger values.
+    For more, raise "Rainbow fringes on edges and fine patterns".
+  - Each slot now follows the height of the game's own dots, so text and sprite edges meet whole slots instead of cutting
+    through them. It works by itself for every core: the shader reads how many lines the console draws.
+  - 4K and QHD: cleaner outlines. Less stray red, green and blue at the edges of letters. The picture gets a little darker
+    (about 3-8 % in most tested games); raise "Brightness" if you miss it.
+  - Ally / 1080p: a finer, more even pattern (triad 4 px instead of 4.5), tuned by gunkun on the ROG Ally.
+  - Menu: "Slots as tall as the game's own dots" (0 = off, 1 = on). It turns itself off when screen curvature is on.
+  - The old *-slot presets and all other presets are unchanged. The new ones use their own files (slot_dot_*).
 
 v1.6.0: the slot mask rebuilt again, slot presets by connection, a composite look for the aperture grille, QHD presets
   1) New slot mask chain (real-crt-phosphor-slot.slangp: slot_signal, slot_beam, slot_mask)

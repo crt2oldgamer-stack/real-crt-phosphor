@@ -4,9 +4,9 @@ I grew up playing games on a CRT, and I wanted to recreate a particular part of 
 
 This is my attempt to capture that look, rather than an exact simulation of a particular CRT model. I’m enjoying the result and wanted to share it with other players.
 
-> **Latest: v1.6.0** — the **slot mask** rebuilt again: light only from the R, G, B bars, a **dark line between triads** that keeps the brightness, slot presets **by connection** (RGB / S-Video / composite / RF), a **composite look for the aperture grille**, and new **QHD (1440p) presets**. [Release notes](https://github.com/crt2oldgamer-stack/real-crt-phosphor/releases)
+> **Latest: v1.6.1** — a **dot-matched slot mask**: each slot follows the height of the game's own dots, for cleaner text and outlines. New presets `*-slot-dot`, `*-slot-rgb-dot`, `*-slot-svideo-dot` and `*-slot-rf-dot`; everything from v1.6.0 stays the same. [Release notes](https://github.com/crt2oldgamer-stack/real-crt-phosphor/releases)
 
-## What's Inside (v1.6.0)
+## What's Inside (v1.6.1)
 
 One download, two folders. Pick the look you like:
 
@@ -14,6 +14,7 @@ One download, two folders. Pick the look you like:
 |---|---|---|
 | **Aperture grille** | Continuous vertical RGB stripes, like a Trinitron-style tube. Bright colours get wider stripes, dark ones stay thin, highlights melt into glow. | `real-crt-phosphor.slangp`, or presets like `4k-sfc`, `ally-ps1` |
 | **Slot mask** (rebuilt in v1.6) | RGB groups cut into short, staggered cells, like most home CRT TVs. Light only from the R, G, B bars, with a dark line between triads. | `real-crt-phosphor-slot.slangp`, or presets ending in `-slot` |
+| **Dot-matched slot mask** (new in v1.6.1) | The slot mask with slots as tall as the game's own dots: letters and sprites meet whole slots. | `*-slot-rgb-dot` (sharpest), `*-slot-svideo-dot`, `*-slot-dot` (composite), `*-slot-rf-dot` |
 | **One slot preset per connection** (slot mask) | RGB is the sharpest, composite (the default) and RF blend 1-pixel stripes with faint rainbow fringes, like on a TV. Works with every core. | `*-slot-rgb`, `*-slot-svideo`, `*-slot-composite`, `*-slot-rf` |
 | **Composite look** (aperture grille, new in v1.6) | The aperture grille as if the console used the yellow AV cable: 1-pixel stripes start to blend, with faint rainbow fringes on edges. | `4k-composite`, `qhd-composite`, `ally-composite` (stronger: `qhd-rf`) |
 | **Lite version** (new in v1.5) | The aperture grille look with about 45% less GPU work, for handhelds and weaker GPUs. | folder `real-crt-phosphor-lite`, presets ending in `-lite` |
@@ -131,6 +132,29 @@ Each comparison below shows the **same frame**: no shader / aperture grille / v1
 ![Super Mario Bros. 3](docs/images/v160_09_smb3.png)
 ![Final Fantasy VII](docs/images/v160_10_ff7.png)
 ![Crash Bandicoot 2](docs/images/v160_11_crash2.png)
+
+### Dot-matched slots (new in v1.6.1)
+
+In the older slot presets the slots have one fixed height, so they cut through the game's pixels at random places. The new presets read how many lines the console draws and make the slots follow the game's own dots. Text and sprite edges meet whole slots.
+
+* The old slot mask looked a little hazy. This one is sharper, and the slots stand out more.
+* One preset per connection, for 4K, QHD and Ally / 1080p: `*-slot-rgb-dot` (sharpest), `*-slot-svideo-dot`, `*-slot-dot` (composite), `*-slot-rf-dot` (noisy and soft, like an antenna cable).
+* Colors are calmest on RF, then composite, and richest on S-Video and RGB (`Saturation`).
+* RF at 1080p: noise and rainbow show less there than at 4K, so `ally-slot-rf-dot` uses stronger values.
+* 4K and QHD: cleaner outlines, with less stray red, green and blue around letters. The picture is a little darker (about 3-8% in most tested games); raise `Brightness` if you miss it.
+* Ally / 1080p: a finer and more even pattern (4-pixel triads instead of 4.5).
+* To compare, set `Slots as tall as the game's own dots` to 0 or 1. It turns itself off when screen curvature is on.
+* The older `*-slot` presets are still there, unchanged.
+
+Left v1.6.0, right v1.6.1. Open an image to see it at full size.
+
+![Street Fighter II, 4K, actual size](docs/images/v161_01_guile_4k.png)
+
+![Raiden II, 4K, actual size](docs/images/v161_03_raiden2_4k.png)
+
+![Street Fighter II, 1080p, actual size](docs/images/v161_04_guile_1080p.png)
+
+![Close-up, pixels x3](docs/images/v161_02_closeup.png)
 
 ### Composite look on the aperture grille
 

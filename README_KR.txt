@@ -1,4 +1,4 @@
-Real CRT Phosphor v1.6.0 — RetroArch용 CRT 셰이더 (slang)
+Real CRT Phosphor v1.6.1 — RetroArch용 CRT 셰이더 (slang)
 제작: 건군 (기획·방향·실기 테스트·튜닝)
 AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니다. 자세한 내용은 LICENSE_KR.txt
 
@@ -29,6 +29,20 @@ AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니�
   - 색만 (1패스, 휴대기기용): presets/GBA/gba-light, gba-medium, gba-strong.slangp
   - 색 + CRT (15패스): presets/GBA/gba-crt-light, gba-crt-medium, gba-crt-strong.slangp
   - 따로 설치할 것 없음 (real-crt-phosphor 폴더 안에 들어 있음). 자세한 내용은 presets/GBA/README_KR.txt
+
+■ v1.6.1: 게임 도트에 맞춘 슬롯 마스크 (새 프리셋 추가, 나머지는 그대로)
+  - 새 프리셋(연결 방식별, presets/4K · presets/QHD · presets/Ally):
+    *-slot-rgb-dot(가장 선명), *-slot-svideo-dot, *-slot-dot(컴포지트), *-slot-rf-dot(노이즈가 많고 가장 부드러움)
+    색은 RF가 가장 옅고, 컴포지트, S단자·RGB 순으로 진해집니다("Saturation").
+    1080p의 RF: 노이즈와 무지개가 4K보다 약하게 보여서 ally-slot-rf-dot은 더 센 값을 씁니다.
+    더 세게 하려면 "Rainbow fringes on edges and fine patterns"를 올리세요.
+  - 슬롯 하나의 높이가 게임 도트 높이를 따라갑니다. 글자와 캐릭터 윤곽이 슬롯 중간에서 잘리지 않습니다.
+    셰이더가 게임기의 화면 줄 수를 읽어서 스스로 맞추므로 모든 코어에서 됩니다.
+  - 4K·QHD: 윤곽이 깔끔해집니다. 글자 가장자리로 새던 빨강·초록·파랑이 줄어듭니다. 화면은 조금 어두워집니다
+    (시험한 게임 대부분 약 3~8 %). 아쉬우면 "Brightness"를 올리세요.
+  - Ally(1080p): 무늬가 더 촘촘하고 고릅니다(묶음 4.5px -> 4px). 건군이 ROG Ally에서 맞춘 값입니다.
+  - 메뉴: "Slots as tall as the game's own dots" (0 = 끔, 1 = 켬). 화면 곡률을 켜면 저절로 꺼집니다.
+  - 기존 *-slot과 다른 프리셋은 모두 그대로입니다. 새 프리셋은 별도 파일(slot_dot_*)을 씁니다.
 
 ■ v1.6.0: 슬롯 마스크를 다시 만듦 + 연결 방식별 슬롯 프리셋 + 에퍼처 그릴에도 컴포지트 느낌 + QHD 프리셋
   1) 새 슬롯 마스크 (real-crt-phosphor-slot.slangp: slot_signal, slot_beam, slot_mask)
