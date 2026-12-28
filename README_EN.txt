@@ -7,7 +7,7 @@ Stripes of bright colors get wider, dark ones thinner; very bright areas melt in
 total light is preserved so widening never dims or muddies the image.
 
 Install: copy the real-crt-phosphor folder into RetroArch/shaders/shaders_slang/,
-load real-crt-phosphor.slangp (aperture grille) or real-crt-phosphor-slot.slangp (slot mask),
+load real-crt-phosphor.slangp (aperture grille) or real-crt-phosphor-slot-dot.slangp (slot mask),
 or a tuned preset from presets/4K, presets/QHD (2560x1440) or presets/Ally (1080p).
 Per-game tweaks: adjust parameters, then Save Game Preset.
 Preset structure: system presets (4k-sfc, qhd-sfc, ally-ps1 ...) only inherit from 4k-base / qhd-base / ally-base.
@@ -24,11 +24,11 @@ Bonus: GBA color fix (GBA Comfort Color) - presets/GBA/
   - Color + CRT (15 passes): presets/GBA/gba-crt-light, gba-crt-medium, gba-crt-strong.slangp
   - Nothing extra to install: it is inside the real-crt-phosphor folder. See presets/GBA/README_EN.txt
 
-v1.6.1: dot-matched slot mask (new presets, nothing else changes)
-  - New presets, one per connection, in presets/4K, presets/QHD and presets/Ally:
-    *-slot-rgb-dot (sharpest), *-slot-svideo-dot, *-slot-dot (composite), *-slot-rf-dot (noisy and soft, like an antenna cable)
+v1.6.1: dot-matched slot mask (all *-slot presets are new)
+  - Same preset names as before, one per connection, in presets/4K, presets/QHD and presets/Ally:
+    *-slot-rgb (sharpest), *-slot-svideo, *-slot = *-slot-composite, *-slot-rf (noisy and soft, like an antenna cable)
     Colors are calmest on RF, then composite, and richest on S-Video and RGB ("Saturation").
-    RF at 1080p: noise and rainbow show less there than at 4K, so ally-slot-rf-dot uses stronger values.
+    RF at 1080p: noise and rainbow show less there than at 4K, so ally-slot-rf uses stronger values.
     For more, raise "Rainbow fringes on edges and fine patterns".
   - Each slot now follows the height of the game's own dots, so text and sprite edges meet whole slots instead of cutting
     through them. It works by itself for every core: the shader reads how many lines the console draws.
@@ -36,7 +36,9 @@ v1.6.1: dot-matched slot mask (new presets, nothing else changes)
     (about 3-8 % in most tested games); raise "Brightness" if you miss it.
   - Ally / 1080p: a finer, more even pattern (triad 4 px instead of 4.5), tuned by gunkun on the ROG Ally.
   - Menu: "Slots as tall as the game's own dots" (0 = off, 1 = on). It turns itself off when screen curvature is on.
-  - The old *-slot presets and all other presets are unchanged. The new ones use their own files (slot_dot_*).
+  - Presets you saved on top of a *-slot preset will now show the new slots. For the old look, use v1.6.0.
+    The old shader files (slot_signal, slot_beam, slot_mask) are still inside, so saved presets keep loading.
+  - Aperture grille, GBA and Lite presets are unchanged.
 
 v1.6.0: the slot mask rebuilt again, slot presets by connection, a composite look for the aperture grille, QHD presets
   1) New slot mask chain (real-crt-phosphor-slot.slangp: slot_signal, slot_beam, slot_mask)

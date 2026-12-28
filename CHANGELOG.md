@@ -2,15 +2,17 @@
 
 ## v1.6.1 (2026-12-28)
 - **Dot-matched slot mask**: new chain `real-crt-phosphor-slot-dot.slangp` (17 passes, `slot_dot_*.slang`, `params_slotdot.inc`,
-  `ubo_slotdot.inc`) and new presets `*-slot-dot` (composite), `*-slot-rgb-dot`,
-  `*-slot-svideo-dot` and `*-slot-rf-dot` for 4K, QHD and Ally / 1080p.
+  `ubo_slotdot.inc`). All `*-slot` presets (4K, QHD, Ally / 1080p) now use it, under the same names: `*-slot` = `*-slot-composite`,
+  `*-slot-rgb`, `*-slot-svideo`, `*-slot-rf`.
   The slot height follows the game's own dots (`SX_DOT`; read from the picture's line count, off when curvature is on).
   448 / 480-line pictures keep each of their own lines.
 - New settings in that chain: `SX_DOT`, `SX_CRISP` (both dark lines deeper), `SX_CUT` (clean outlines), `SX_ALI` (R, G, B bars end
   together), `SX_LAP` (slot ends share colours across an edge).
-- 4K / QHD: cleaner outlines, picture about 3-8 % darker in most tested games. `4k-slot-dot` and the RF values tuned by gunkun. Ally: triad 4 px instead of 4.5, values tuned by gunkun; RF noise and rainbow raised, because they show less at 1080p.
-- `Saturation` now steps with the connection: RF 0.8, composite 0.95-1.0, S-Video and RGB 1.1 (dot-matched presets only).
-- Unchanged: every v1.6.0 shader file and preset, GBA bonus, Lite version, web previews (they do not have the new presets yet).
+- 4K / QHD: cleaner outlines, picture about 3-8 % darker in most tested games. `4k-slot` and the RF values tuned by gunkun. Ally: triad 4 px instead of 4.5, values tuned by gunkun; RF noise and rainbow raised, because they show less at 1080p.
+- `Saturation` now steps with the connection: RF 0.8, composite 0.95-1.0, S-Video and RGB 1.1.
+- Presets saved on top of a `*-slot` preset now show the new slots. The v1.6.0 slot chain (`real-crt-phosphor-slot.slangp`, `slot_*.slang`)
+  stays in the folder, so saved presets keep loading.
+- Unchanged: aperture grille presets, every v1.6.0 shader file, GBA bonus, Lite version, web previews (they still show the v1.6.0 slots).
 
 ## v1.6.0 (2026-12-22)
 - **Slot mask rebuilt again** as a lean chain: `slot_signal.slang`, `slot_beam.slang`, `slot_mask.slang` (+ `params_slotmask.inc`,

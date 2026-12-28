@@ -13,7 +13,7 @@ AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니�
   1) real-crt-phosphor 폴더를 RetroArch/shaders/shaders_slang/ 안에 넣습니다.
   2) 비디오 드라이버는 Vulkan(권장) 또는 glcore, D3D11 등 slang을 지원하는 것.
   3) 게임 실행 → Quick Menu → Shaders → Load
-     - 바로 써 보기: real-crt-phosphor.slangp (에퍼처 그릴), real-crt-phosphor-slot.slangp (슬롯 마스크)
+     - 바로 써 보기: real-crt-phosphor.slangp (에퍼처 그릴), real-crt-phosphor-slot-dot.slangp (슬롯 마스크)
      - 추천 설정:   presets/4K/ (4K 모니터), presets/QHD/ (2560x1440 모니터), presets/Ally/ (1080p 휴대기기)
   4) 마음에 들면 Save → Save Core Preset (기종마다)
   - 게임마다 미세 조정: 그 게임에서 Shader Parameters를 바꾼 뒤 Save → Save Game Preset
@@ -30,11 +30,11 @@ AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니�
   - 색 + CRT (15패스): presets/GBA/gba-crt-light, gba-crt-medium, gba-crt-strong.slangp
   - 따로 설치할 것 없음 (real-crt-phosphor 폴더 안에 들어 있음). 자세한 내용은 presets/GBA/README_KR.txt
 
-■ v1.6.1: 게임 도트에 맞춘 슬롯 마스크 (새 프리셋 추가, 나머지는 그대로)
-  - 새 프리셋(연결 방식별, presets/4K · presets/QHD · presets/Ally):
-    *-slot-rgb-dot(가장 선명), *-slot-svideo-dot, *-slot-dot(컴포지트), *-slot-rf-dot(노이즈가 많고 가장 부드러움)
+■ v1.6.1: 게임 도트에 맞춘 슬롯 마스크 (*-slot 프리셋이 모두 새것으로 바뀜)
+  - 프리셋 이름은 예전과 같습니다(연결 방식별, presets/4K · presets/QHD · presets/Ally):
+    *-slot-rgb(가장 선명), *-slot-svideo, *-slot = *-slot-composite(컴포지트), *-slot-rf(노이즈가 많고 가장 부드러움)
     색은 RF가 가장 옅고, 컴포지트, S단자·RGB 순으로 진해집니다("Saturation").
-    1080p의 RF: 노이즈와 무지개가 4K보다 약하게 보여서 ally-slot-rf-dot은 더 센 값을 씁니다.
+    1080p의 RF: 노이즈와 무지개가 4K보다 약하게 보여서 ally-slot-rf은 더 센 값을 씁니다.
     더 세게 하려면 "Rainbow fringes on edges and fine patterns"를 올리세요.
   - 슬롯 하나의 높이가 게임 도트 높이를 따라갑니다. 글자와 캐릭터 윤곽이 슬롯 중간에서 잘리지 않습니다.
     셰이더가 게임기의 화면 줄 수를 읽어서 스스로 맞추므로 모든 코어에서 됩니다.
@@ -42,7 +42,9 @@ AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니�
     (시험한 게임 대부분 약 3~8 %). 아쉬우면 "Brightness"를 올리세요.
   - Ally(1080p): 무늬가 더 촘촘하고 고릅니다(묶음 4.5px -> 4px). 건군이 ROG Ally에서 맞춘 값입니다.
   - 메뉴: "Slots as tall as the game's own dots" (0 = 끔, 1 = 켬). 화면 곡률을 켜면 저절로 꺼집니다.
-  - 기존 *-slot과 다른 프리셋은 모두 그대로입니다. 새 프리셋은 별도 파일(slot_dot_*)을 씁니다.
+  - *-slot 프리셋을 바탕으로 저장해 둔 프리셋은 이제 새 슬롯으로 보입니다. 예전 느낌이 필요하면 v1.6.0을 쓰세요.
+    예전 셰이더 파일(slot_signal, slot_beam, slot_mask)은 남아 있어서 저장한 프리셋은 계속 열립니다.
+  - 에퍼처 그릴, GBA, 라이트 프리셋은 그대로입니다.
 
 ■ v1.6.0: 슬롯 마스크를 다시 만듦 + 연결 방식별 슬롯 프리셋 + 에퍼처 그릴에도 컴포지트 느낌 + QHD 프리셋
   1) 새 슬롯 마스크 (real-crt-phosphor-slot.slangp: slot_signal, slot_beam, slot_mask)
@@ -208,14 +210,14 @@ AI 저작물 표시: 코드 대부분을 AI(Claude, ChatGPT)가 작성했습니�
 ■ 두 가지 마스크
   Aperture Grille  세로 RGB 줄. 소니 계열 TV 느낌. real-crt-phosphor.slangp, 기종 프리셋(4k-sfc ...)
   Slot Mask        RGB 묶음이 짧은 칸으로 끊기고 옆 묶음과 반 칸씩 엇갈림(벽돌 배치). 일반 가정용 브라운관 TV 느낌.
-                   real-crt-phosphor-slot.slangp, *-slot 프리셋. 메뉴 맨 아래 [ SLOT MASK ]
+                   real-crt-phosphor-slot-dot.slangp, *-slot 프리셋. 메뉴 맨 아래 [ SLOT MASK ]
 
 ■ 추천 프리셋
   presets/4K/   (32인치 4K 모니터)     presets/QHD/ (27인치 QHD 모니터)     presets/Ally/ (ROG Ally 1080p)
     *-base / *-sfc / *-ps1 / *-ps2 / *-psp   Aperture Grille, 피치 4.5 (QHD 3)
     *-composite                              Aperture Grille + 컴포지트(AV) 느낌
     qhd-rf                                   Aperture Grille + RF 단자 느낌 (QHD만)
-    *-slot                                   Slot Mask 기본 = 컴포지트 (4K 묶음 5px·슬롯 8px / QHD 4px·6px / Ally 4.5px·6px, 가벼운 설정)
+    *-slot                                   Slot Mask 기본 = 컴포지트 (묶음 4K 5px / QHD 4px / Ally 4px, 슬롯 높이는 게임 도트에 맞춤)
     *-slot-rgb / -svideo / -composite / -rf  연결 방식별 슬롯 (RGB가 가장 선명하고, RF가 가장 부드러움)
     *-ps2-2d                                 PS2 2D 게임용 (4K: 건군 조정값, Ally: 피치 1.5)
     *-up2x / up3x / up4x                     3D 게임을 내부 해상도 2·3·4배로 할 때 (에퍼처 그릴)

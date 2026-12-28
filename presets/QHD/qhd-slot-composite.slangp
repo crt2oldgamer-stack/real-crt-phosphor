@@ -1,2 +1,2 @@
 #reference "qhd-slot.slangp"
-# QHD (2560x1440) slot mask, Composite (AV, yellow plug). The default slot look.
+# Composite (AV, yellow plug): the same as qhd-slot, the default slot look.
